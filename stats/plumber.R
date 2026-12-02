@@ -37,3 +37,23 @@ function(req, res) {
     p = num(b$p)
   ))
 }
+
+#* Per-arm sample size, non-inferiority or superiority of means (lower is better).
+#* @post /ni_sample_size
+#* @serializer unboxedJSON
+function(req, res) handle(res, function() do.call(ni_sample_size, req$body))
+
+#* Bayesian network meta-analysis of contrast-level data.
+#* @post /nma
+#* @serializer unboxedJSON
+function(req, res) handle(res, function() do.call(nma_normal, req$body))
+
+#* Power or assurance of a two-arm T2D design under both estimands, with null scenarios.
+#* @post /design_assurance
+#* @serializer unboxedJSON
+function(req, res) handle(res, function() do.call(design_assurance, req$body))
+
+#* Validity and FWER of a graphical multiple-testing procedure.
+#* @post /graph_check
+#* @serializer unboxedJSON
+function(req, res) handle(res, function() do.call(graph_check, req$body))

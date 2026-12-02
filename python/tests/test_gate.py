@@ -13,6 +13,11 @@ def fake_stats(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"n_per_arm": 163, "n_per_arm_exact": 162.33, "label": "EXACT"})
     if request.url.path == "/exact_type1_error":
         return httpx.Response(200, json={"n_per_arm": body["n"], "sup_alpha": 0.0262, "label": "EXACT"})
+    if request.url.path == "/nma":
+        return httpx.Response(200, json={"n_contrasts": len(body["contrasts"]), "label": "EXACT",
+                                         "predictive_new_trial": {"mean": -0.58, "sd": 0.40}})
+    if request.url.path == "/design_assurance":
+        return httpx.Response(200, json={"received": body, "label": "ESTIMATED"})
     return httpx.Response(404, json={"error": "unknown"})
 
 
@@ -21,6 +26,11 @@ def env(tmp_path):
     docs = tmp_path / "docs"
     docs.mkdir()
     (docs / "sap.md").write_text("Primary endpoint: response at week 12.")
+    (docs / "evidence.json").write_text(json.dumps({"contrasts": [
+        {"study": "A", "treatment": "x", "comparator": "pbo", "estimate": -1, "ci_low": -1.2, "ci_high": -0.8,
+         "estimand": "efficacy", "source": "paper A"},
+        {"study": "B", "treatment": "y", "comparator": "x", "estimate": -0.2, "ci_low": -0.3, "ci_high": -0.1,
+         "estimand": "treatment_regimen", "source": "paper B"}]}))
     (tmp_path / "secret.txt").write_text("outside")
     audit = tmp_path / "audit.jsonl"
     stats = httpx.Client(transport=httpx.MockTransport(fake_stats), base_url="http://stats")
@@ -55,7 +65,7 @@ def test_documents_are_confined(env):
     assert call(client, "read_document", {"path": "../secret.txt"})["rule"] == "documents_confined"
     r = call(client, "read_document", {"path": "sap.md"})
     assert r["ok"] and "week 12" in r["result"]["text"]
-    assert call(client, "list_documents")["result"]["documents"] == ["sap.md"]
+    assert call(client, "list_documents")["result"]["documents"] == ["evidence.json", "sap.md"]
 
 
 def test_finding_needs_a_check_from_this_session(env):
@@ -87,3 +97,57 @@ def test_every_call_is_audited_without_document_text(env):
     assert [r["decision"] for r in records] == ["allowed", "blocked"]
     assert all({"run_id", "image", "args_sha256", "ts"} <= r.keys() for r in records)
     assert "week 12" not in audit.read_text()
+
+
+NMA = {"dataset": "evidence.json", "reference": "pbo", "target": ["y", "pbo"]}
+
+
+def test_nma_loads_the_evidence_file_and_filters_by_estimand(env):
+    client, audit = env
+    r = call(client, "nma", {**NMA, "estimands": ["efficacy"]})
+    assert r["ok"] and r["result"]["n_contrasts"] == 1
+    prov = r["result"]["provenance"]
+    assert prov["studies"] == ["A"] and len(prov["dataset_sha256"]) == 64
+    assert json.loads(audit.read_text().splitlines()[-1])["provenance"]["dataset"] == "evidence.json"
+
+
+def test_nma_dataset_is_confined(env):
+    client, _ = env
+    assert call(client, "nma", {**NMA, "dataset": "../secret.txt", "estimands": ["efficacy"]})["rule"] == "documents_confined"
+    assert call(client, "nma", {**NMA, "dataset": "sap.md", "estimands": ["efficacy"]})["rule"] == "documents_confined"
+
+
+def test_mixing_estimands_needs_a_rationale(env):
+    client, _ = env
+    both = {**NMA, "estimands": ["efficacy", "treatment_regimen"]}
+    assert call(client, "nma", both)["rule"] == "estimand_consistent"
+    assert call(client, "nma", {**both, "allow_mixed_estimands": True})["rule"] == "estimand_consistent"
+    r = call(client, "nma", {**both, "allow_mixed_estimands": True,
+                             "mixing_rationale": "the two estimands differed by under 0.1 points in trial B"})
+    assert r["ok"] and r["result"]["n_contrasts"] == 2
+
+
+def test_prior_must_come_from_an_nma_run_in_this_session(env):
+    client, _ = env
+    assert call(client, "design_assurance", {"n_per_arm": 300})["rule"] == "prior_provenance"
+    assert call(client, "design_assurance", {"n_per_arm": 300, "prior_run_id": "made-up"})["rule"] == "prior_provenance"
+    doc_run = call(client, "read_document", {"path": "sap.md"})["run_id"]
+    assert call(client, "design_assurance", {"n_per_arm": 300, "prior_run_id": doc_run})["rule"] == "prior_provenance"
+    nma_run = call(client, "nma", {**NMA, "estimands": ["efficacy"]})["run_id"]
+    other = call(client, "design_assurance", {"n_per_arm": 300, "prior_run_id": nma_run}, session="s2")
+    assert other["rule"] == "prior_provenance"
+    r = call(client, "design_assurance", {"n_per_arm": 300, "prior_run_id": nma_run})
+    sent = r["result"]["received"]
+    assert sent["prior_mean"] == -0.58 and sent["prior_sd"] == 0.40 and "prior_run_id" not in sent
+    assert r["result"]["provenance"]["prior_from_run"] == nma_run
+
+
+def test_fixed_effect_design_is_power_and_counts_as_a_null_scenario(env):
+    client, _ = env
+    d = call(client, "design_assurance", {"n_per_arm": 300, "true_effect": -0.2})
+    assert d["ok"] and "prior_mean" not in d["result"]["received"]
+    both = call(client, "design_assurance", {"n_per_arm": 300, "true_effect": -0.2, "prior_run_id": "x"})
+    assert both["rule"] == "prior_provenance"
+    finding = {"severity": "major", "category": "power", "claim": "Dropout inflation missing",
+               "citation": "SAP 4.1", "check_run_ids": [d["run_id"]]}
+    assert call(client, "submit_finding", finding)["ok"]

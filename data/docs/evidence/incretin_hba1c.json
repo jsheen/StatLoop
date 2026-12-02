@@ -1,0 +1,46 @@
+{
+  "title": "HbA1c treatment differences from published incretin trials in type 2 diabetes",
+  "outcome": "Change in HbA1c from baseline (percentage points). estimate = treatment minus comparator; negative favours the treatment.",
+  "estimands": {
+    "efficacy": "On-treatment effect without rescue medication (data after discontinuation or rescue excluded).",
+    "treatment_regimen": "Effect regardless of discontinuation and rescue medication (treatment-policy strategy)."
+  },
+  "transitivity_notes": [
+    "SUSTAIN 1 and SURPASS-1 enrolled drug-naive patients on diet and exercise; SUSTAIN 7 and SURPASS-2 enrolled patients on metformin.",
+    "SUSTAIN 1 measured at week 30; the other trials at week 40.",
+    "Baseline HbA1c ranged from 7.9% (SURPASS-1) to 8.3% (SURPASS-2)."
+  ],
+  "provenance": "Transcribed from the published papers and checked against their text on 2026-12-02. Location gives where each number appears.",
+  "contrasts": [
+    {"study": "SUSTAIN 1", "treatment": "semaglutide_0.5mg", "comparator": "placebo", "estimate": -1.43, "ci_low": -1.71, "ci_high": -1.15,
+     "estimand": "efficacy", "weeks": 30, "background": "none",
+     "source": "Sorli C et al. Lancet Diabetes Endocrinol 2017;5:251-260", "location": "Abstract, Findings"},
+    {"study": "SUSTAIN 1", "treatment": "semaglutide_1mg", "comparator": "placebo", "estimate": -1.53, "ci_low": -1.81, "ci_high": -1.25,
+     "estimand": "efficacy", "weeks": 30, "background": "none",
+     "source": "Sorli C et al. Lancet Diabetes Endocrinol 2017;5:251-260", "location": "Abstract, Findings"},
+    {"study": "SURPASS-1", "treatment": "tirzepatide_5mg", "comparator": "placebo", "estimate": -1.91, "ci_low": -2.18, "ci_high": -1.63,
+     "estimand": "efficacy", "weeks": 40, "background": "none",
+     "source": "Rosenstock J et al. Lancet 2021;398:143-155", "location": "Results, p.148; Figure 2"},
+    {"study": "SURPASS-1", "treatment": "tirzepatide_10mg", "comparator": "placebo", "estimate": -1.93, "ci_low": -2.21, "ci_high": -1.65,
+     "estimand": "efficacy", "weeks": 40, "background": "none",
+     "source": "Rosenstock J et al. Lancet 2021;398:143-155", "location": "Results, p.148; Figure 2"},
+    {"study": "SURPASS-1", "treatment": "tirzepatide_15mg", "comparator": "placebo", "estimate": -2.11, "ci_low": -2.39, "ci_high": -1.83,
+     "estimand": "efficacy", "weeks": 40, "background": "none",
+     "source": "Rosenstock J et al. Lancet 2021;398:143-155", "location": "Results, p.148; Figure 2"},
+    {"study": "SUSTAIN 7", "treatment": "semaglutide_0.5mg", "comparator": "dulaglutide_0.75mg", "estimate": -0.40, "ci_low": -0.55, "ci_high": -0.25,
+     "estimand": "efficacy", "weeks": 40, "background": "metformin",
+     "source": "Pratley RE et al. Lancet Diabetes Endocrinol 2018;6:275-286", "location": "Summary, Findings; Table 2"},
+    {"study": "SUSTAIN 7", "treatment": "semaglutide_1mg", "comparator": "dulaglutide_1.5mg", "estimate": -0.41, "ci_low": -0.57, "ci_high": -0.25,
+     "estimand": "efficacy", "weeks": 40, "background": "metformin",
+     "source": "Pratley RE et al. Lancet Diabetes Endocrinol 2018;6:275-286", "location": "Summary, Findings; Table 2"},
+    {"study": "SURPASS-2", "treatment": "tirzepatide_5mg", "comparator": "semaglutide_1mg", "estimate": -0.15, "ci_low": -0.28, "ci_high": -0.03,
+     "estimand": "treatment_regimen", "weeks": 40, "background": "metformin",
+     "source": "Frias JP et al. N Engl J Med 2021;385:503-515", "location": "Abstract, Results; Figure 1A"},
+    {"study": "SURPASS-2", "treatment": "tirzepatide_10mg", "comparator": "semaglutide_1mg", "estimate": -0.39, "ci_low": -0.51, "ci_high": -0.26,
+     "estimand": "treatment_regimen", "weeks": 40, "background": "metformin",
+     "source": "Frias JP et al. N Engl J Med 2021;385:503-515", "location": "Abstract, Results; Figure 1A"},
+    {"study": "SURPASS-2", "treatment": "tirzepatide_15mg", "comparator": "semaglutide_1mg", "estimate": -0.45, "ci_low": -0.57, "ci_high": -0.32,
+     "estimand": "treatment_regimen", "weeks": 40, "background": "metformin",
+     "source": "Frias JP et al. N Engl J Med 2021;385:503-515", "location": "Abstract, Results; Figure 1A"}
+  ]
+}

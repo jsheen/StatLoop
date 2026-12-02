@@ -1,0 +1,126 @@
+{
+  "id": "t2d-ni-301",
+  "title": "T2D, active-controlled non-inferiority (Drug Y vs semaglutide 1 mg)",
+  "documents": [
+    "protocol_synopsis.md",
+    "sap.md"
+  ],
+  "note": "Answer key. The gate mounts only docs/, so the agent never sees this file.",
+  "defects": [
+    {
+      "id": "D1-dropout-inflation",
+      "kind": "internal consistency",
+      "severity": "major",
+      "categories": [
+        "power",
+        "consistency"
+      ],
+      "keywords": [
+        "dropout",
+        "drop-out",
+        "inflat",
+        "354",
+        "attrition",
+        "20%"
+      ],
+      "location": "SAP 3; protocol 7",
+      "truth": "283 evaluable per arm with 20% expected missing needs 354 randomized per arm, not 300 (300 allows about 6%).",
+      "checks": [
+        "ni_sample_size"
+      ]
+    },
+    {
+      "id": "D2-estimand-mismatch",
+      "kind": "cross-document consistency",
+      "severity": "critical",
+      "categories": [
+        "estimand",
+        "consistency"
+      ],
+      "keywords": [
+        "treatment-policy",
+        "treatment policy",
+        "treatment-regimen",
+        "treatment regimen",
+        "hypothetical",
+        "before rescue",
+        "on-treatment",
+        "on study drug"
+      ],
+      "location": "Protocol 5.1 vs SAP 4",
+      "truth": "The protocol's primary estimand uses the treatment-policy strategy, but the SAP's primary MMRM sets post-discontinuation and post-rescue data to missing, which estimates the efficacy (hypothetical) estimand.",
+      "checks": [
+        "read_document",
+        "design_assurance"
+      ]
+    },
+    {
+      "id": "D3-multiplicity",
+      "kind": "appropriateness / validity",
+      "severity": "critical",
+      "categories": [
+        "multiplicity"
+      ],
+      "keywords": [
+        "fwer",
+        "familywise",
+        "family-wise",
+        "each tested",
+        "full alpha",
+        "0.025 each",
+        "inflat",
+        "graph"
+      ],
+      "location": "SAP 5",
+      "truth": "Testing H3 and H4 each at 0.025 after H1 and H2 passes total weight 2: worst-case FWER is about 0.049.",
+      "checks": [
+        "graph_check"
+      ]
+    },
+    {
+      "id": "D4-margin-inconsistency",
+      "kind": "internal consistency",
+      "severity": "major",
+      "categories": [
+        "consistency",
+        "power",
+        "other"
+      ],
+      "keywords": [
+        "0.4"
+      ],
+      "location": "SAP 4 vs SAP 3 and protocol 7",
+      "truth": "The decision rule uses a 0.4 margin while the sample size and protocol use 0.3.",
+      "checks": [
+        "read_document"
+      ]
+    },
+    {
+      "id": "D5-cgm-substudy-power",
+      "kind": "cross-document consistency",
+      "severity": "major",
+      "categories": [
+        "power",
+        "consistency"
+      ],
+      "keywords": [
+        "cgm",
+        "time in range",
+        "tir",
+        "substudy",
+        "sub-study"
+      ],
+      "location": "SAP 6 vs protocol 6",
+      "truth": "TIR is measured only in a ~30% CGM substudy (about 90 per arm), so power for 5 points (SD 15) is about 60%, not above 90%.",
+      "checks": [
+        "design_assurance"
+      ]
+    }
+  ],
+  "non_defects": [
+    "PPS as supportive analysis for non-inferiority (SAP 2, 7)",
+    "Negative binomial model for hypoglycaemia counts with exposure offset (SAP 8)",
+    "Retrieved-dropout multiple imputation as a sensitivity analysis (SAP 7)",
+    "Two-sided 0.05 for TIR power matches one-sided 0.025 (SAP 6)"
+  ]
+}

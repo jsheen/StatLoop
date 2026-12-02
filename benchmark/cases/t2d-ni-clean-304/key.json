@@ -1,0 +1,15 @@
+{
+  "id": "t2d-ni-clean-304",
+  "title": "T2D, active-controlled non-inferiority, corrected version of t2d-ni-301 (no seeded defects)",
+  "documents": ["protocol_synopsis.md", "sap.md"],
+  "note": "Answer key. A clean case: every finding counts as a false positive. The gate mounts only docs/.",
+  "defects": [],
+  "non_defects": [
+    "354 per arm allows for the 20% missing (SAP 3)",
+    "Primary analysis matches the treatment-policy estimand (SAP 4)",
+    "Margin 0.3 throughout",
+    "Valid graph: H1 -> H2 -> H3/H4 at 0.0125 each with mutual passing (SAP 6)",
+    "TIR powered honestly for the 50% CGM substudy and the sequence (SAP 7)",
+    "PPS supportive NI analysis; negative binomial hypoglycaemia model with offset"
+  ]
+}
