@@ -67,6 +67,7 @@ The Docker networks enforce the isolation, so it holds even if the agent's code 
    session. The gate copies the predictive mean and SD from that run, so the agent never types a
    prior. The gate also loads evidence files itself and returns their hash with the result.
 
+
 Every call is logged: run ID, session, tool, argument hash, decision, result hash, image tag, model,
 and prompt hash. Document text never goes in the log.
 
@@ -303,3 +304,4 @@ with 163 per arm. The maximum α over all null rates is 0.0262 at p = 0.5, above
 - Pharmaverse base image to match Roche's stack (`ghcr.io/pharmaverse/docker_pharmaverse`; amd64 only, several GB)
 
 Synthetic and public data only. Planned benefits are design goals, not demonstrated results.
+
