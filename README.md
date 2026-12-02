@@ -11,6 +11,14 @@ every action, and the statistician frames the question and signs off.
 The worked use case is the **end-of-Phase-2 decision for a type 2 diabetes drug**: a new
 incretin (a GLP-1-based drug, like semaglutide or tirzepatide) compared with semaglutide 1 mg.
 
+**A real counterpart.** Roche's enicepatide (CT-388), a once-weekly dual GLP-1/GIP agonist from
+the Carmot acquisition, is at this stage. In its Phase 2 trial in type 2 diabetes, HbA1c fell by
+2.65 percentage points at 48 weeks on the 24 mg dose, and by 4.13 points in patients starting
+above 8.5% ([Roche, September 2026](https://www.biospace.com/press-releases/ad-hoc-announcement-pursuant-to-art-53-lr-roche-announces-positive-phase-ii-results-for-dual-glp-1-gip-receptor-agonist-enicepatide-in-people-living-with-type-2-diabetes-and-overweight-or-obesity)).
+Phase 3 trials (Enith1 and Enith2) were announced for 2026. StatLoop's drug stays hypothetical: it
+uses only published SUSTAIN and SURPASS trials, with tirzepatide, also a dual GLP-1/GIP agonist,
+as the analogue for the prior. No Roche data are used.
+
 **What is measured.**
 - **HbA1c (primary endpoint).** Glycated haemoglobin: the percentage of haemoglobin with
   glucose attached. Red blood cells live about three months, so HbA1c reflects average blood
