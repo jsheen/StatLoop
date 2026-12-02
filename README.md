@@ -26,6 +26,9 @@ incretin compared with semaglutide 1 mg on HbA1c, body weight and CGM time in ra
 Everything above except the review agent runs without an LLM or API key, from a fixed seed.
 Productivity gains for statisticians have not been measured yet.
 
+For context, [AI and ML in clinical development](docs/ai-in-clinical-development.md) maps the
+emerging areas, the precedents at Genentech and Roche, and where StatLoop fits.
+
 ## Quick start
 
 Requires Docker. The images total about 1.6 GB.
