@@ -9,7 +9,21 @@ every action, and the statistician frames the question and signs off.
 <sub>Source: `docs/src/overview.html`. Re-render with headless Chrome at 1600×1170, scale factor 2.</sub>
 
 The worked use case is the **end-of-Phase-2 decision for a type 2 diabetes drug**: a new
-incretin compared with semaglutide 1 mg on HbA1c, body weight and CGM time in range.
+incretin (a GLP-1-based drug, like semaglutide or tirzepatide) compared with semaglutide 1 mg.
+
+**What is measured.**
+- **HbA1c (primary endpoint).** Glycated haemoglobin: the percentage of haemoglobin with
+  glucose attached. Red blood cells live about three months, so HbA1c reflects average blood
+  glucose over the previous two to three months. It is the established surrogate biomarker for
+  glycaemic control and the standard primary endpoint for diabetes drug approval. Lower is
+  better: trials like SURPASS-2 start near 8.3% and reach about 6.4% after 40 weeks. The effect
+  is the difference in change from baseline between arms, in percentage points.
+- **Body weight (key secondary).** Change from baseline in kg; incretins lower weight as well as
+  glucose.
+- **CGM time in range (key secondary).** The percentage of time a continuous glucose monitor
+  reads 70–180 mg/dL. It captures day-to-day glucose swings that HbA1c averages out; consensus
+  targets are above 70%. Only patients wearing a monitor contribute, which matters when CGM is a
+  substudy.
 
 ## What has been done
 
