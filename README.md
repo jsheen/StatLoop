@@ -73,6 +73,8 @@ Stop with `docker compose down`. Images stay cached; `docker system prune` recla
 
 ## Roadmap
 
+For heterogeneous effects (subgroups) and drug interactions, see [Future avenues](docs/future-avenues.md).
+
 - Protocol digitization into a structured study definition, with a citation for every field
 - Cross-document QC with Z3
 - Dafny-verified multiplicity-graph checker
