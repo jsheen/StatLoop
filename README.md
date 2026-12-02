@@ -1,2 +1,2 @@
 # StatLoop
-Stat in the loop: agentic workflow for clinical trial innovation
+Statistician in the loop. An agentic workflow for clinical trial innovation.
