@@ -10,7 +10,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from .registry import (REGISTRY, Args, DesignAssuranceArgs, NmaArgs, ReadDocumentArgs,
-                       SubmitFindingArgs)
+                       SiteSelectionArgs, SubmitFindingArgs)
 
 # Tools whose result includes a null scenario (type I error), for rule 5.
 NULL_SCENARIO_TOOLS = {"exact_type1_error", "design_assurance"}
@@ -57,16 +57,17 @@ def decide(tool: str, raw_args: dict, session: Session, docs_root: Path) -> Deci
         return block("valid_args", f"invalid arguments for {tool}: {e.errors(include_url=False)}")
 
     # Rule 3: documents (and evidence files) are read only from the documents folder.
-    if isinstance(args, (ReadDocumentArgs, NmaArgs)):
-        rel = args.path if isinstance(args, ReadDocumentArgs) else args.dataset
+    paths = ([args.path] if isinstance(args, ReadDocumentArgs) else [args.dataset] if isinstance(args, NmaArgs)
+             else [args.counties_dataset, args.sites_dataset] if isinstance(args, SiteSelectionArgs) else [])
+    for rel in paths:
         root = docs_root.resolve()
         target = (root / rel).resolve()
         if not target.is_relative_to(root):
             return block("documents_confined", "path escapes the documents folder")
         if not target.is_file():
             return block("documents_confined", f"no such document: {rel}")
-        if isinstance(args, NmaArgs) and target.suffix.lower() != ".json":
-            return block("documents_confined", "an evidence dataset must be a .json file")
+        if not isinstance(args, ReadDocumentArgs) and target.suffix.lower() != ".json":
+            return block("documents_confined", "a dataset must be a .json file")
 
     # Rule 6: evidence synthesis does not pool different estimands unless the agent says why.
     if isinstance(args, NmaArgs) and len(set(args.estimands)) > 1:

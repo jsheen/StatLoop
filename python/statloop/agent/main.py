@@ -45,6 +45,8 @@ Writing a design memo:
   mixing. Report heterogeneity warnings and direct-versus-indirect checks.
 - Run design_assurance with prior_run_id for candidate sample sizes; report assurance under
   both estimands, by prior component, and the type I error at the margin.
+- If asked about sites, run site_selection and present the trade-off: enrolment months
+  against effective n, including the baselines. The choice of weight is the statistician's.
 - State every assumption the tools label ASSUMED or that you chose, and what would change
   the recommendation.
 
@@ -201,6 +203,23 @@ def graph_check(hypotheses: list[str], weights: list[float], transitions: list[l
 
 
 @beta_tool
+def site_selection(n_sites: int = 40, target_n: int = 800, weights: list[float] = [0, 0.25, 0.5, 1],
+                   min_trials: int = 3) -> str:
+    """Choose US trial sites for a T2D trial, trading enrolment speed (patients near the site,
+    shared with nearby sites and competing trials) against representativeness of the diabetic
+    population (spatially correlated site effects). Uses the public county and site files.
+
+    Args:
+        n_sites: Number of sites to select.
+        target_n: Total patients to randomise.
+        weights: Weights on representativeness to trace the trade-off (0 = enrolment only).
+        min_trials: Candidate sites must have run at least this many T2D Phase 3 trials.
+    """
+    return _call("site_selection", {"n_sites": n_sites, "target_n": target_n, "weights": weights,
+                                    "min_trials": min_trials})
+
+
+@beta_tool
 def submit_finding(severity: str, category: str, claim: str, citation: str,
                    check_run_ids: list[str]) -> str:
     """Record one review finding for the statistician.
@@ -217,7 +236,7 @@ def submit_finding(severity: str, category: str, claim: str, citation: str,
 
 
 TOOLS = [list_documents, read_document, two_prop_sample_size, exact_type1_error, ni_sample_size,
-         nma, design_assurance, graph_check, submit_finding]
+         nma, design_assurance, graph_check, site_selection, submit_finding]
 
 
 def make_client():

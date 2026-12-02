@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from .audit import AuditLog, sha256
 from .policy import Session, decide
-from .registry import REGISTRY, DesignAssuranceArgs, NmaArgs, ReadDocumentArgs, SubmitFindingArgs
+from .registry import REGISTRY, DesignAssuranceArgs, NmaArgs, ReadDocumentArgs, SiteSelectionArgs, SubmitFindingArgs
 
 TEXT_SUFFIXES = {".txt", ".md", ".json"}
 CONTRAST_FIELDS = ("study", "treatment", "comparator", "estimate", "se", "ci_low", "ci_high", "ci_level")
@@ -52,6 +52,18 @@ def stats_payload(args, session: Session, docs_root: Path) -> tuple[dict, dict]:
             payload |= {"prior_mean": pred["mean"], "prior_sd": pred["sd"]}
             prov = {"prior_from_run": args.prior_run_id, "prior_mean": pred["mean"], "prior_sd": pred["sd"]}
         return payload, prov
+    if isinstance(args, SiteSelectionArgs):
+        craw = (docs_root / args.counties_dataset).read_bytes(); sraw = (docs_root / args.sites_dataset).read_bytes()
+        cj, sj = json.loads(craw), json.loads(sraw)
+        ckeys = ("lat", "lon", "adults", "diabetes_prev", "state")
+        skeys = ("site_id", "facility", "city", "state", "lat", "lon", "n_trials", "n_recruiting")
+        payload = args.model_dump(exclude={"counties_dataset", "sites_dataset"}) | {
+            "counties": [{k: r[k] for k in ckeys if k in r} for r in cj["counties"]],
+            "sites": [{k: r.get(k) for k in skeys} for r in sj["sites"]]}
+        prov = {"counties_dataset": args.counties_dataset, "counties_sha256": sha256(craw),
+                "sites_dataset": args.sites_dataset, "sites_sha256": sha256(sraw),
+                "data_provenance": {"counties": cj.get("provenance"), "sites": sj.get("provenance")}}
+        return payload, prov
     return args.model_dump(exclude_none=True), {}
 
 
@@ -74,7 +86,7 @@ def create_app(
         image=os.environ.get("STATLOOP_IMAGE", "dev"),
     )
     stats = stats_client or httpx.Client(
-        base_url=os.environ.get("STATLOOP_STATS_URL", "http://stats:8000"), timeout=60
+        base_url=os.environ.get("STATLOOP_STATS_URL", "http://stats:8000"), timeout=600
     )
     sessions: dict[str, Session] = {}
     app = FastAPI(title="StatLoop gate")

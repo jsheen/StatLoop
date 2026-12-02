@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import field_validator, BaseModel, ConfigDict, Field
 
 
 class Args(BaseModel):
@@ -94,6 +94,30 @@ class GraphCheckArgs(Args):
     n_sim: int = Field(10000, ge=1000, le=50000)
 
 
+class SiteSelectionArgs(Args):
+    counties_dataset: str = Field("sites/us_counties_diabetes.json", min_length=1,
+                                  description="County prevalence file (JSON) relative to the documents folder")
+    sites_dataset: str = Field("sites/t2d_sites.json", min_length=1,
+                               description="Candidate trial sites file (JSON) relative to the documents folder")
+    n_sites: int = Field(40, ge=2, le=300)
+    target_n: int = Field(800, ge=10, le=20000, description="Total patients to randomise")
+    weights: list[float] = Field([0, 0.25, 0.5, 1], min_length=1, max_length=8,
+                                 description="Weights on representativeness (0 = enrolment only, 1 = representativeness only)")
+    min_trials: int = Field(3, ge=1, le=50, description="Candidate sites must have run this many T2D Phase 3 trials")
+    catchment_km: float = Field(50, ge=1, le=1000)
+    competition_weight: float = Field(1, ge=0, le=10)
+    effect_range_km: float = Field(500, ge=1, le=10000)
+    effect_sd: float = Field(0.1, gt=0, le=2, description="SD of site-level treatment-effect deviations (HbA1c points)")
+    n_sim: int = Field(1000, ge=200, le=10000)
+
+    @field_validator("weights")
+    @classmethod
+    def _weights(cls, v):
+        if any(w < 0 or w > 1 for w in v):
+            raise ValueError("weights must lie in [0, 1]")
+        return v
+
+
 class ListDocumentsArgs(Args):
     pass
 
@@ -136,6 +160,9 @@ REGISTRY: dict[str, ToolSpec] = {
                  "(prior from an nma run), plus type I error at the non-inferiority boundary."),
         ToolSpec("graph_check", GraphCheckArgs, "stats",
                  "Check a graphical multiple-testing procedure and estimate its worst-case FWER."),
+        ToolSpec("site_selection", SiteSelectionArgs, "stats",
+                 "Choose trial sites trading enrolment speed against representativeness of the diabetic "
+                 "population (public county and trial-site data); returns the Pareto front and baselines."),
         ToolSpec("list_documents", ListDocumentsArgs, "builtin",
                  "List the protocol and SAP documents under review."),
         ToolSpec("read_document", ReadDocumentArgs, "builtin",

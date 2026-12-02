@@ -13,6 +13,10 @@ def fake_stats(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"n_per_arm": 163, "n_per_arm_exact": 162.33, "label": "EXACT"})
     if request.url.path == "/exact_type1_error":
         return httpx.Response(200, json={"n_per_arm": body["n"], "sup_alpha": 0.0262, "label": "EXACT"})
+    if request.url.path == "/site_selection":
+        assert "county" not in body["counties"][0] and "example_trials" not in body["sites"][0]
+        assert "counties_dataset" not in body
+        return httpx.Response(200, json={"n_candidates": len(body["sites"]), "label": "ESTIMATED"})
     if request.url.path == "/nma":
         return httpx.Response(200, json={"n_contrasts": len(body["contrasts"]), "label": "EXACT",
                                          "predictive_new_trial": {"mean": -0.58, "sd": 0.40}})
@@ -163,3 +167,20 @@ def test_mixed_estimands_keep_one_row_per_study_in_the_order_listed(env, tmp_pat
     r = call(client, "nma", {**args, "estimands": ["treatment_regimen", "efficacy"]})
     assert r["ok"] and r["result"]["n_contrasts"] == 1
     assert r["result"]["provenance"]["n_contrasts"] == 1
+
+
+def test_site_selection_loads_both_datasets_from_the_documents_folder(env, tmp_path):
+    client, _ = env
+    sites = tmp_path / "docs" / "sites"
+    sites.mkdir()
+    (sites / "c.json").write_text(json.dumps({"provenance": {"source": "test"}, "counties": [
+        {"lat": 40, "lon": -100, "adults": 1000, "diabetes_prev": 0.1, "state": "KS", "county": "drop me"}]}))
+    (sites / "s.json").write_text(json.dumps({"sites": [
+        {"site_id": "S1", "lat": 40, "lon": -100, "n_trials": 3, "n_recruiting": 0, "example_trials": ["x"]}]}))
+    ok = call(client, "site_selection", {"counties_dataset": "sites/c.json", "sites_dataset": "sites/s.json", "n_sites": 2})
+    assert ok["allowed"] and ok["result"]["provenance"]["counties_sha256"]
+    assert call(client, "site_selection", {"counties_dataset": "../secret.txt", "sites_dataset": "sites/s.json"})["rule"] \
+        == "documents_confined"
+    assert call(client, "site_selection", {"counties_dataset": "sap.md", "sites_dataset": "sites/s.json"})["rule"] \
+        == "documents_confined"
+    assert call(client, "site_selection", {"weights": [1.5]})["rule"] == "valid_args"

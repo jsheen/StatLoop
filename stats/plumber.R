@@ -57,3 +57,7 @@ function(req, res) handle(res, function() do.call(design_assurance, req$body))
 #* @post /graph_check
 #* @serializer unboxedJSON
 function(req, res) handle(res, function() do.call(graph_check, req$body))
+
+#* @post /site_selection
+#* @serializer unboxedJSON
+function(req, res) handle(res, function() do.call(site_selection, req$body))
