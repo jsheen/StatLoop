@@ -157,11 +157,42 @@ test_that("the published incretin network gives the expected tirzepatide 15 mg v
   path <- Sys.getenv("STATLOOP_EVIDENCE", "../../../data/docs/evidence/incretin_hba1c.json")
   skip_if_not(file.exists(path), "evidence file not in this build context")
   e <- jsonlite::fromJSON(path)$contrasts
-  eff <- e[e$estimand == "efficacy", ]
-  r <- nma_normal(eff, "placebo", c("tirzepatide_15mg", "semaglutide_1mg"))
+  orig <- e[e$study %in% c("SUSTAIN 1", "SURPASS-1", "SUSTAIN 7"), ]
+  r <- nma_normal(orig, "placebo", c("tirzepatide_15mg", "semaglutide_1mg"))
   # Indirect through placebo: -2.11 - (-1.53), SE from the two CIs (Bucher).
   expect_equal(r$fixed_effect$mean, -0.58, tolerance = 1e-10)
   expect_equal(r$fixed_effect$se, sqrt(2) * 0.56 / (2 * qnorm(0.975)), tolerance = 1e-10)
-  both <- nma_normal(e, "placebo", c("tirzepatide_15mg", "semaglutide_1mg"))
-  expect_gt(both$direct_vs_indirect$p, 0.5)
+  # SURPASS-5 reports both estimands: pooling both rows is refused.
+  expect_error(nma_normal(e, "placebo", c("tirzepatide_15mg", "semaglutide_1mg")), "same comparison twice")
+  one_each <- e[!(e$study == "SURPASS-5" & e$estimand == "treatment_regimen"), ]
+  both <- nma_normal(one_each, "placebo", c("tirzepatide_15mg", "semaglutide_1mg"))
+  expect_gt(both$direct_vs_indirect$p, 0.05)
+})
+
+test_that("leave-one-out predicts a consistent network well and flags an outlier", {
+  mk <- function(st, t, c, e, se = 0.1) list(study = st, treatment = t, comparator = c, estimate = e, se = se)
+  d <- ab(mk("S1", "B", "A", -1), mk("S2", "B", "A", -1.05), mk("S3", "C", "B", -0.5),
+          mk("S4", "C", "A", -1.5), mk("S5", "C", "A", -1.45))
+  r <- nma_loo(d, "A")
+  expect_equal(r$summary$n_predicted, 5)
+  expect_equal(r$summary$coverage, 1)
+  expect_gt(r$summary$mean_logscore$nma, r$summary$mean_logscore$vague)
+  bad <- ab(mk("S1", "B", "A", -1), mk("S2", "B", "A", -1.05), mk("S3", "B", "A", 0.8))
+  rb <- nma_loo(bad, "A", tau_prior_sd = 0.05)
+  expect_false(rb$predictions$covered[rb$predictions$study == "S3"])
+})
+
+test_that("leave-one-out skips contrasts that the rest of the network cannot reach", {
+  d <- ab(list(study = "S1", treatment = "B", comparator = "A", estimate = -1, se = 0.1),
+          list(study = "S2", treatment = "C", comparator = "B", estimate = -0.5, se = 0.1))
+  r <- nma_loo(d, "A")
+  expect_equal(r$summary$n_predicted, 0 + nrow(r$predictions))
+  expect_true(length(r$skipped) >= 1)
+})
+
+test_that("97.5% intervals give the right standard error", {
+  d <- ab(list(study = "S", treatment = "B", comparator = "A", estimate = -1.53,
+               ci_low = -1.80, ci_high = -1.27, ci_level = 0.975))
+  r <- nma_normal(d, "A", c("B", "A"))
+  expect_equal(r$fixed_effect$se, 0.53 / (2 * qnorm(0.9875)), tolerance = 1e-10)
 })

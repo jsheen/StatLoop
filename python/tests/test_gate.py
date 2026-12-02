@@ -151,3 +151,15 @@ def test_fixed_effect_design_is_power_and_counts_as_a_null_scenario(env):
     finding = {"severity": "major", "category": "power", "claim": "Dropout inflation missing",
                "citation": "SAP 4.1", "check_run_ids": [d["run_id"]]}
     assert call(client, "submit_finding", finding)["ok"]
+
+
+def test_mixed_estimands_keep_one_row_per_study_in_the_order_listed(env, tmp_path):
+    client, _ = env
+    rows = [{"study": "T", "treatment": "x", "comparator": "pbo", "estimate": e, "ci_low": e - 0.2,
+             "ci_high": e + 0.2, "estimand": est} for e, est in [(-1.6, "efficacy"), (-1.4, "treatment_regimen")]]
+    (tmp_path / "docs" / "both.json").write_text(json.dumps({"contrasts": rows}))
+    args = {"dataset": "both.json", "reference": "pbo", "target": ["x", "pbo"], "allow_mixed_estimands": True,
+            "mixing_rationale": "test"}
+    r = call(client, "nma", {**args, "estimands": ["treatment_regimen", "efficacy"]})
+    assert r["ok"] and r["result"]["n_contrasts"] == 1
+    assert r["result"]["provenance"]["n_contrasts"] == 1

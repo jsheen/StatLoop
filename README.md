@@ -74,16 +74,52 @@ and prompt hash. Document text never goes in the log.
 
 ### Evidence (`data/docs/evidence/incretin_hba1c.json`)
 
-The file holds ten HbA1c treatment differences from SUSTAIN 1, SUSTAIN 7, SURPASS-1 and SURPASS-2.
-Each row has its estimand, duration, background therapy, source and the place in the paper the
-number came from. The numbers were checked against the published text. The trials report
-different estimands: SURPASS-2's headline results are treatment-regimen, and the others report
-efficacy (on treatment, without rescue). Rule 6 makes that choice explicit.
+The file holds 25 HbA1c treatment differences from nine trials:
+- SUSTAIN 1, 4, 5 and 7
+- SURPASS-1, -2, -4, -5 and J-mono
+
+Each row records its estimand, duration, background therapy, CI level (some are multiplicity-adjusted
+97.5% CIs), source, and the place in the paper the number came from. Every number was checked
+against the paper's text or abstract. `estimand_basis` records how each trial's estimand was confirmed.
+
+SURPASS-2 reports the treatment-regimen estimand, and SURPASS-5 reports both estimands. The other
+trials report efficacy (on treatment, without rescue). Rule 6 makes the choice explicit. When
+estimands are mixed, each study contributes one estimand (the first one listed), and the R code
+refuses a study that reports the same comparison twice.
 
 | Network | Tirzepatide 15 mg vs semaglutide 1 mg |
 |---|---|
-| Efficacy estimand only (indirect through placebo) | −0.58 (fixed-effect SE 0.20); τ cannot be estimated, so the tool warns |
-| Both estimands, with a rationale | −0.47; direct −0.45 and indirect −0.48 agree (p = 0.81) |
+| Efficacy estimand (8 trials) | −0.37 (posterior SD 0.15, τ ≈ 0.15) |
+| Treatment-regimen where available, with a rationale | −0.40; direct −0.45 and indirect −0.45 agree |
+
+### Quantitative benchmarks (no LLM)
+
+`cd stats && Rscript ../benchmark/quantitative/run.R` (about 2 minutes) writes
+`benchmark/results/quantitative.md`. All results come from the validated tools, with a fixed seed.
+
+**1. Does the prior predict trials it hasn't seen?** Each trial is left out in turn, and its 18
+contrasts are predicted from the rest:
+- Mean log predictive score: −0.59 (NMA), −1.38 (fixed effect, no heterogeneity), −1.93 (vague prior)
+- Coverage of 95% predictive intervals: 89%
+- The misses are SURPASS-5, which added tirzepatide to titrated insulin. Its placebo arm improved
+  as well, so the placebo-adjusted effects are smaller. That is a transitivity violation the
+  validation found by itself, and the next step is meta-regression on background therapy.
+
+**2. How likely is each design to succeed?** A new incretin is compared with semaglutide 1 mg,
+under the NMA-based robust prior. Success means NI and then superiority on HbA1c, under the
+treatment-regimen estimand:
+
+| Design | n per arm | Claimed | Probability of success |
+|---|---|---|---|
+| A. Sized for non-inferiority | 354 | 90% power (NI) | 65% |
+| B. Sized for superiority at the prior's point estimate | 231 | 90% power | **55%** |
+| Evidence-based (90% of the achievable plateau) | 400 | — | 69% |
+| C. Sized for superiority at a conservative −0.2 | 795 | 90% power | 75% |
+
+- Type I error at the margin is checked at every n, for both estimands. A precise check gives 0.023 / 0.027 (SE 0.0016).
+- Against C, the evidence-based design uses **50% fewer patients for 6 points less** probability of success.
+- B's claimed 90% is really 55%.
+- The ordering holds when discontinuation is doubled, with SD 1.3, when no effect is kept after stopping, and with a less favourable prior.
 
 ### Seeded-defect benchmark
 

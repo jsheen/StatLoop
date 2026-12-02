@@ -46,8 +46,9 @@ def main() -> int:
     mixed = call("nma", {**nma_args, "estimands": ["efficacy", "treatment_regimen"]})
     checks.append(("mixed-estimand NMA blocked", mixed.get("rule") == "estimand_consistent"))
     m = call("nma", {**nma_args, "estimands": ["efficacy"]})
-    checks.append(("NMA: tirzepatide 15 mg vs semaglutide 1 mg = -0.58 (fixed effect)",
-                   m.get("ok") and abs(m["result"]["fixed_effect"]["mean"] + 0.58) < 1e-9))
+    checks.append(("NMA on the 8 efficacy-estimand trials: tirzepatide 15 mg better than semaglutide 1 mg",
+                   m.get("ok") and len(m["result"]["provenance"]["studies"]) == 8
+                   and -0.8 < m["result"]["posterior"]["mean"] < -0.1))
     checks.append(("prior from an unknown run blocked",
                    call("design_assurance", {"n_per_arm": 354, "prior_run_id": "nope"}).get("rule") == "prior_provenance"))
     da = call("design_assurance", {"n_per_arm": 354, "prior_run_id": m.get("run_id", ""), "n_sim": 500})

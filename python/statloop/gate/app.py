@@ -18,7 +18,7 @@ from .policy import Session, decide
 from .registry import REGISTRY, DesignAssuranceArgs, NmaArgs, ReadDocumentArgs, SubmitFindingArgs
 
 TEXT_SUFFIXES = {".txt", ".md", ".json"}
-CONTRAST_FIELDS = ("study", "treatment", "comparator", "estimate", "se", "ci_low", "ci_high")
+CONTRAST_FIELDS = ("study", "treatment", "comparator", "estimate", "se", "ci_low", "ci_high", "ci_level")
 
 
 def stats_payload(args, session: Session, docs_root: Path) -> tuple[dict, dict]:
@@ -28,7 +28,13 @@ def stats_payload(args, session: Session, docs_root: Path) -> tuple[dict, dict]:
     tool runs on always trace to a document or a logged run."""
     if isinstance(args, NmaArgs):
         raw = (docs_root / args.dataset).read_bytes()
-        rows = [r for r in json.loads(raw)["contrasts"] if r.get("estimand") in args.estimands]
+        # One estimand per study: when a study reports several, keep the first one listed.
+        rows, seen = [], set()
+        for est in args.estimands:
+            for r in json.loads(raw)["contrasts"]:
+                k = (r["study"], r["treatment"], r["comparator"])
+                if r.get("estimand") == est and k not in seen:
+                    rows.append(r); seen.add(k)
         if not rows:
             raise ValueError(f"no contrasts in {args.dataset} for estimands {args.estimands}")
         contrasts = [{k: r[k] for k in CONTRAST_FIELDS if k in r} for r in rows]

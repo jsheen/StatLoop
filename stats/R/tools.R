@@ -118,11 +118,16 @@ as_contrasts <- function(contrasts) {
   if (length(miss)) stop(sprintf("contrasts lack columns: %s", paste(miss, collapse = ", ")), call. = FALSE)
   if (is.null(d$se)) {
     if (is.null(d$ci_low) || is.null(d$ci_high)) stop("each contrast needs se or ci_low and ci_high", call. = FALSE)
-    d$se <- (as.numeric(d$ci_high) - as.numeric(d$ci_low)) / (2 * qnorm(0.975))
+    lev <- if (is.null(d$ci_level)) rep(0.95, nrow(d)) else ifelse(is.na(d$ci_level), 0.95, as.numeric(d$ci_level))
+    d$se <- (as.numeric(d$ci_high) - as.numeric(d$ci_low)) / (2 * qnorm(1 - (1 - lev) / 2))
   }
   d$estimate <- as.numeric(d$estimate); d$se <- as.numeric(d$se)
   if (any(!is.finite(d$se) | d$se <= 0)) stop("every standard error must be positive", call. = FALSE)
   if (any(d$treatment == d$comparator)) stop("a contrast compares a treatment with itself", call. = FALSE)
+  key <- paste(d$study, d$treatment, d$comparator, sep = "|")
+  if (anyDuplicated(key)) stop(sprintf(
+    "a study reports the same comparison twice (%s): keep one estimand per study",
+    paste(unique(key[duplicated(key)]), collapse = "; ")), call. = FALSE)
   d
 }
 
@@ -525,5 +530,76 @@ graph_check <- function(hypotheses, weights, transitions, alpha = 0.025, corr = 
     alpha = alpha, n_sim = n_sim,
     note = "max_fwer is the largest of several Monte Carlo estimates, so it runs slightly high; the structure check is the guarantee",
     label = if (length(problems)) "ESTIMATED" else "EXACT"
+  )
+}
+
+# --- Prior validation -----------------------------------------------------------------
+
+#' Leave-one-study-out validation of NMA predictions. Each study is removed in turn, the
+#' network is refitted on the rest (keeping the part connected to the reference), and each of
+#' the removed study's contrasts is predicted with the predictive distribution for a new trial,
+#' widened by the study's own standard error. Scores: z-scores, coverage of the central
+#' `level` predictive interval, and the log predictive density, compared with a fixed-effect
+#' predictor (heterogeneity ignored) and a vague N(0, vague_sd^2) predictor.
+nma_loo <- function(contrasts, reference, tau_prior_sd = 0.2, level = 0.95, vague_sd = 1, grid_n = 101) {
+  d <- as_contrasts(contrasts)
+  out <- list(); skipped <- list()
+  for (s in unique(d$study)) {
+    held <- d[d$study == s, ]; rest <- d[d$study != s, ]
+    trts <- unique(c(rest$treatment, rest$comparator))
+    if (!(reference %in% trts)) { skipped[[s]] <- "reference not in the remaining network"; next }
+    comps <- components(rest, trts)
+    keep <- comps[[which(vapply(comps, function(cmp) reference %in% cmp, TRUE))]]
+    rest <- rest[rest$treatment %in% keep & rest$comparator %in% keep, ]
+    for (i in seq_len(nrow(held))) {
+      h <- held[i, ]
+      if (!(h$treatment %in% keep && h$comparator %in% keep)) {
+        skipped[[paste(s, h$treatment, "vs", h$comparator)]] <- "a treatment is not connected without this study"
+        next
+      }
+      # Mixture predictive, computed directly so the density is exact.
+      basic <- setdiff(keep, reference)
+      X <- matrix(0, nrow(rest), length(basic), dimnames = list(NULL, basic))
+      for (j in seq_len(nrow(rest))) {
+        if (rest$treatment[j] != reference) X[j, rest$treatment[j]] <- 1
+        if (rest$comparator[j] != reference) X[j, rest$comparator[j]] <- -1
+      }
+      l <- setNames(numeric(length(basic)), basic)
+      if (h$treatment != reference) l[h$treatment] <- 1
+      if (h$comparator != reference) l[h$comparator] <- l[h$comparator] - 1
+      taus <- seq(0, 5 * tau_prior_sd, length.out = grid_n)
+      fits <- lapply(taus, function(t) nma_fit_tau(rest$estimate, X, rest, t))
+      lp <- vapply(fits, `[[`, 0, "ll") + dnorm(taus, 0, tau_prior_sd, log = TRUE)
+      w <- exp(lp - max(lp)); w <- w / sum(w)
+      m <- vapply(fits, function(f) sum(l * f$b), 0)
+      v <- vapply(fits, function(f) drop(t(l) %*% f$cov %*% l), 0) + taus^2 + h$se^2
+      mean <- sum(w * m); sd <- sqrt(sum(w * (v + m^2)) - mean^2)
+      a <- (1 - level) / 2
+      lo <- mixture_quantile(a, w, m, sqrt(v)); hi <- mixture_quantile(1 - a, w, m, sqrt(v))
+      fe_sd <- sqrt(v[1] - taus[1]^2)
+      out[[length(out) + 1]] <- data.frame(
+        study = s, treatment = h$treatment, comparator = h$comparator, observed = h$estimate,
+        predicted = mean, pred_sd = sd, lower = lo, upper = hi, z = (h$estimate - mean) / sd,
+        covered = h$estimate >= lo & h$estimate <= hi,
+        logscore_nma = log(sum(w * dnorm(h$estimate, m, sqrt(v)))),
+        logscore_fixed = dnorm(h$estimate, m[1], fe_sd, log = TRUE),
+        logscore_vague = dnorm(h$estimate, 0, sqrt(vague_sd^2 + h$se^2), log = TRUE),
+        stringsAsFactors = FALSE)
+    }
+  }
+  p <- do.call(rbind, out)
+  if (is.null(p)) {
+    return(list(predictions = data.frame(), summary = list(n_predicted = 0), skipped = skipped, label = "EXACT"))
+  }
+  list(
+    predictions = p,
+    summary = list(n_predicted = nrow(p), n_studies = length(unique(p$study)),
+                   coverage = mean(p$covered), nominal = level,
+                   mean_abs_z = mean(abs(p$z)), rms_z = sqrt(mean(p$z^2)),
+                   mean_logscore = list(nma = mean(p$logscore_nma), fixed_effect = mean(p$logscore_fixed),
+                                        vague = mean(p$logscore_vague))),
+    skipped = skipped,
+    note = "contrasts from the same held-out study are scored separately (their correlation is ignored)",
+    label = "EXACT"
   )
 }
