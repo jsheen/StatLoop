@@ -9,11 +9,11 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from .registry import (REGISTRY, Args, DesignAssuranceArgs, NmaArgs, ReadDocumentArgs,
+from .registry import (REGISTRY, Args, DesignAssuranceArgs, DesignLongitudinalArgs, NmaArgs, ReadDocumentArgs,
                        SiteSelectionArgs, SubmitFindingArgs)
 
 # Tools whose result includes a null scenario (type I error), for rule 5.
-NULL_SCENARIO_TOOLS = {"exact_type1_error", "design_assurance"}
+NULL_SCENARIO_TOOLS = {"exact_type1_error", "design_assurance", "design_longitudinal"}
 
 
 @dataclass
@@ -77,7 +77,7 @@ def decide(tool: str, raw_args: dict, session: Session, docs_root: Path) -> Deci
                          "use one estimand, or set allow_mixed_estimands with a mixing_rationale")
 
     # Rule 7: a prior must come from evidence synthesis run in this session.
-    if isinstance(args, DesignAssuranceArgs):
+    if isinstance(args, (DesignAssuranceArgs, DesignLongitudinalArgs)):
         if (args.true_effect is None) == (args.prior_run_id is None):
             return block("prior_provenance", "give exactly one of true_effect (power) or prior_run_id (assurance)")
         if args.prior_run_id is not None and session.runs.get(args.prior_run_id) != "nma":

@@ -13,7 +13,7 @@ RUN apt-get update \
 WORKDIR /app
 COPY R/ R/
 COPY tests/ tests/
-COPY plumber.R .
+COPY serve.R .
 
 # Unit tests run at build time: an image whose tools fail their checks is never produced.
 RUN Rscript -e 'source("R/tools.R"); testthat::test_dir("tests/testthat", stop_on_failure = TRUE)'
@@ -21,4 +21,4 @@ RUN Rscript -e 'source("R/tools.R"); testthat::test_dir("tests/testthat", stop_o
 RUN useradd --system --no-create-home stats
 USER stats
 EXPOSE 8000
-CMD ["Rscript", "-e", "plumber::pr_run(plumber::pr('/app/plumber.R'), host = '0.0.0.0', port = 8000, docs = FALSE)"]
+CMD ["Rscript", "/app/serve.R"]

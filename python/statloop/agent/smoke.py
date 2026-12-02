@@ -63,6 +63,10 @@ def main() -> int:
                                     "cgm_fraction": 0.3, "p_disc": [0, 0], "p_rescue": [0, 0], "n_sim": 500})
     checks.append(("TIR power in a 30% CGM substudy well below 90%",
                    tir.get("ok") and tir["result"]["results"]["efficacy"]["tir_sup"]["p"] < 0.75))
+    lg = call("design_longitudinal", {"n_per_arm": 200, "true_effect": -0.4, "n_sim": 60, "n_imputations": 5})
+    checks.append(("longitudinal MMRM / MI / J2R runs with three null scenarios",
+                   lg.get("ok") and len(lg["result"]["null_scenarios"]) == 3
+                   and lg["result"]["results"]["efficacy"]["hba1c_ni"]["p"] > 0.8))
     ss = call("site_selection", {"n_sites": 20, "weights": [0, 0.25, 1], "n_sim": 200})
     tab = {r["design"]: r for r in ss["result"]["summary"]} if ss.get("ok") else {}
     opt, exp = tab.get("optimised (weight on representativeness 0.25)"), tab.get("baseline: most experienced sites")

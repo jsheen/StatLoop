@@ -8,7 +8,7 @@ Writes data/docs/sites/:
   t2d_sites.json             US facilities that hosted interventional Phase 3 type 2 diabetes
                              trials starting 2015 or later (ClinicalTrials.gov API v2), with the
                              number of such trials (experience) and how many were recruiting at
-                             retrieval (competition).
+                             retrieval (competition). Only candidates and competitors are kept.
 Only public, aggregate data: no patient-level information.
 """
 import datetime as dt
@@ -21,6 +21,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent / "docs" / "sites"
 UA = {"User-Agent": "statloop-data-build/0.1"}
+MIN_TRIALS = 3
 
 
 def get(url):
@@ -84,9 +85,11 @@ def sites(studies):
                                   "lat": round(g["lat"], 5), "lon": round(g["lon"], 5)})
     out = []
     for i, (k, v) in enumerate(sorted(agg.items(), key=lambda kv: (-len(kv[1]["trials"]), kv[0]))):
-        out.append({"site_id": f"S{i + 1:04d}", **meta[k], "n_trials": len(v["trials"]),
-                    "n_recruiting": len(v["recruiting"]), "example_trials": sorted(v["trials"])[:3]})
-    return out
+        # Keep what site selection uses: candidates (MIN_TRIALS+) and sites competing for patients.
+        if len(v["trials"]) >= MIN_TRIALS or v["recruiting"]:
+            out.append({"site_id": f"S{i + 1:04d}", **meta[k], "n_trials": len(v["trials"]),
+                        "n_recruiting": len(v["recruiting"]), "example_trial": sorted(v["trials"])[0]})
+    return out, len(agg)
 
 
 def main():
@@ -97,18 +100,18 @@ def main():
         "provenance": {"source": "CDC PLACES: Local Data for Better Health, county data (data.cdc.gov dataset swc5-untb)",
                        "measure": "Diagnosed diabetes among adults aged 18 and over, crude prevalence (model-based BRFSS estimate)",
                        "data_year": year, "retrieved": today, "n_counties": len(c)},
-        "counties": c}, indent=1))
+        "counties": c}, separators=(",", ":")))
     st = trials()
-    s = sites(st)
+    s, n_all = sites(st)
     (OUT / "t2d_sites.json").write_text(json.dumps({
         "provenance": {"source": "ClinicalTrials.gov API v2",
                        "query": "condition 'type 2 diabetes', interventional Phase 3, start date 2015 or later, a US location",
-                       "retrieved": today, "n_trials": len(st), "n_sites": len(s),
-                       "note": "Sites are facility + city + state; facilities without coordinates are dropped. "
-                               "n_recruiting counts trials recruiting at retrieval (competition for patients)."},
-        "sites": s}, indent=1))
-    print(f"{len(c)} counties ({year}); {len(st)} trials; {len(s)} US sites; "
-          f"{sum(x['n_trials'] >= 3 for x in s)} with 3+ trials")
+                       "retrieved": today, "n_trials": len(st), "n_us_sites": n_all, "n_sites_kept": len(s),
+                       "note": f"Sites are facility + city + state; facilities without coordinates are dropped. "
+                               f"Kept: sites with {MIN_TRIALS}+ trials (candidates) or recruiting at retrieval "
+                               f"(competition for patients)."},
+        "sites": s}, separators=(",", ":")))
+    print(f"{len(c)} counties ({year}); {len(st)} trials; {n_all} US sites, {len(s)} kept")
 
 
 if __name__ == "__main__":

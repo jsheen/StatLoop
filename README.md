@@ -128,6 +128,36 @@ treatment-regimen estimand:
 - B's claimed 90% is really 55%.
 - The ordering holds when discontinuation is doubled, with SD 1.3, when no effect is kept after stopping, and with a less favourable prior.
 
+### Longitudinal design (`design_longitudinal`)
+
+A visit-level simulation of the trial, analysed the way SURPASS-2 was. Each patient has:
+- visits at weeks 0–24 and 40;
+- an HbA1c course that follows dose escalation (tirzepatide-like 2.5 → 15 mg; semaglutide 0.25 → 1 mg);
+- a discontinuation hazard that is higher during escalation;
+- rescue after two visits at or above 9.5%, calibrated to SURPASS-2's 1.3–2.8% rescue rates;
+- after stopping, a drift back toward baseline. Some patients who stop leave the study, and the
+  rest are retrieved dropouts.
+
+The analyses are MMRM for the efficacy estimand, and ANCOVA with multiple imputation from
+retrieved dropouts for the treatment-regimen estimand, with jump-to-reference as a sensitivity.
+The MMRM uses a closed-form fit for monotone missing data, about 3 ms per trial, so a run takes
+seconds. Every parameter carries a label (VERIFIED, DERIVED, CALIBRATED or ASSUMED) and its source.
+
+`cd stats && Rscript ../benchmark/quantitative/longitudinal.R` (80 s, parallel) writes
+`benchmark/results/longitudinal.md`. At 400 per arm under the NMA prior:
+- **The two simulators agree.** The longitudinal model gives 76% / 70% probability of success
+  (efficacy / treatment-regimen). The endpoint-only `design_assurance` gives 75% / 69%.
+- **Type I error is controlled at each estimand's margin.** The MMRM gives 0.022. Multiple
+  imputation gives 0.021 in a 4,000-trial check.
+- **The total amount of discontinuation matters; its timing barely does.** Making early
+  discontinuation 6× more likely during escalation costs at most 1 point. Raising the new arm's
+  discontinuation from 12% to 20% cuts treatment-regimen assurance from 70% to 51%.
+- **Jump-to-reference is not conservative against an active comparator.** "Reference" means staying
+  on semaglutide, which is better than what happens after stopping. So imputing from retrieved
+  dropouts is the stricter analysis here.
+- **A week-24 primary time point costs nothing** under these assumptions (75% / 71% vs 76% / 70%).
+  That would shorten the trial by 16 weeks.
+
 ### Site selection: where to recruit (`site_selection`)
 
 Phase 3 trials more often run late than fail on the endpoint, and much of the delay comes from

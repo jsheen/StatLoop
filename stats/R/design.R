@@ -1,0 +1,181 @@
+# --- Design simulation ----------------------------------------------------------------
+
+# Patient-level model, per arm a (0 = control, 1 = new):
+#   status: discontinued study drug (prob p_disc[a]); otherwise rescued (p_rescue[a]) or on
+#   treatment. Discontinuers keep a fraction `retain` of the on-treatment mean change;
+#   rescued patients get the on-treatment change plus the rescue effect.
+#   Some discontinuers leave the study (prob p_missing_given_disc): their outcome is missing.
+# Estimands:
+#   efficacy: on-treatment effect without rescue (analysed in on-treatment, non-rescued patients)
+#   treatment_regimen: effect regardless of discontinuation and rescue, estimated by
+#   stratifying on status and using retrieved discontinuers for the discontinued stratum.
+arm_means <- function(mu, p_disc, p_rescue, retain, rescue_shift) {
+  pi_d <- p_disc; pi_r <- (1 - p_disc) * p_rescue; pi_o <- 1 - pi_d - pi_r
+  mu * (pi_o + pi_r + pi_d * retain) + rescue_shift * pi_r
+}
+
+est_efficacy <- function(y, ok) {
+  n <- sum(ok); if (n < 2) return(c(NA, NA))
+  c(mean(y[ok]), var(y[ok]) / n)
+}
+
+est_regimen <- function(y, status, observed) {
+  n <- length(y); m <- 0; v <- 0; parts <- list()
+  for (s in c("on", "rescued", "disc")) {
+    pi_s <- mean(status == s)
+    if (pi_s == 0) next
+    idx <- status == s & observed
+    if (sum(idx) < 2) return(c(NA, NA))
+    ys <- y[idx]
+    parts[[s]] <- c(pi_s, mean(ys))
+    m <- m + pi_s * mean(ys)
+    v <- v + pi_s^2 * var(ys) / sum(idx)
+  }
+  v <- v + sum(vapply(parts, function(p) p[1] * (p[2] - m)^2, 0)) / n
+  c(m, v)
+}
+
+simulate_trial <- function(n, delta, P) {
+  out <- list()
+  arm_data <- lapply(0:1, function(a) {
+    status <- sample(c("disc", "rescued", "on"), n, replace = TRUE,
+                     prob = c(P$p_disc[a + 1], (1 - P$p_disc[a + 1]) * P$p_rescue[a + 1],
+                              (1 - P$p_disc[a + 1]) * (1 - P$p_rescue[a + 1])))
+    e <- matrix(rnorm(3 * n), n, 3) %*% P$chol
+    mu <- c(P$hba1c_control, P$weight_control, P$tir_control) +
+      a * c(delta, P$weight_effect, P$tir_effect)
+    keep <- ifelse(status == "disc", P$retain, 1)
+    resc <- status == "rescued"
+    y <- cbind(
+      hba1c = mu[1] * keep + resc * P$rescue_hba1c + e[, 1] * P$sd_hba1c,
+      weight = mu[2] * keep + e[, 2] * P$sd_weight,
+      tir = mu[3] * keep + resc * P$rescue_tir + e[, 3] * P$sd_tir
+    )
+    observed <- !(status == "disc" & runif(n) < P$p_missing_given_disc)
+    cgm <- runif(n) < P$cgm_fraction
+    list(status = status, y = y, observed = observed, cgm = cgm)
+  })
+  for (est in c("efficacy", "treatment_regimen")) {
+    res <- list()
+    for (ep in c("hba1c", "weight", "tir")) {
+      e2 <- lapply(arm_data, function(A) {
+        use <- if (ep == "tir") A$cgm else rep(TRUE, length(A$status))
+        if (est == "efficacy") est_efficacy(A$y[, ep], use & A$status == "on" & A$observed)
+        else est_regimen(A$y[use, ep], A$status[use], A$observed[use])
+      })
+      res[[ep]] <- c(diff = e2[[2]][1] - e2[[1]][1], se = sqrt(e2[[2]][2] + e2[[1]][2]))
+    }
+    out[[est]] <- res
+  }
+  out
+}
+
+test_hierarchy <- function(r, margin, alpha, hierarchy) {
+  z <- qnorm(1 - alpha)
+  pass <- unname(c(
+    (r$hba1c["diff"] - margin) / r$hba1c["se"] < -z,
+    r$hba1c["diff"] / r$hba1c["se"] < -z,
+    r$weight["diff"] / r$weight["se"] < -z,
+    r$tir["diff"] / r$tir["se"] > z
+  ))
+  names(pass) <- c("hba1c_ni", "hba1c_sup", "weight_sup", "tir_sup")
+  pass[is.na(pass)] <- FALSE
+  out <- setNames(logical(length(hierarchy)), hierarchy); gate <- TRUE
+  for (h in hierarchy) { gate <- gate && pass[[h]]; out[h] <- gate }
+  out
+}
+
+design_params <- function(a) {
+  d <- list(sd_hba1c = 1.1, hba1c_control = -1.9, p_disc = c(0.10, 0.12), p_rescue = c(0.03, 0.02),
+            p_missing_given_disc = 0.5, retain = 0.3, rescue_hba1c = -0.5,
+            weight_control = -5.7, weight_effect = -3, sd_weight = 5,
+            tir_control = 15, tir_effect = 5, sd_tir = 15, rescue_tir = 5, cgm_fraction = 1,
+            rho_hba1c_weight = 0.2, rho_hba1c_tir = -0.5)
+  for (k in names(a)) if (!is.null(a[[k]])) d[[k]] <- a[[k]]
+  for (k in c("p_disc", "p_rescue")) {
+    if (length(d[[k]]) != 2 || any(d[[k]] < 0 | d[[k]] >= 1)) stop(sprintf("%s must be two probabilities (control, new)", k), call. = FALSE)
+  }
+  for (k in c("p_missing_given_disc", "retain", "cgm_fraction")) check_num(d[[k]], k, 0, 1)
+  if (d$cgm_fraction == 0) stop("cgm_fraction must be above 0", call. = FALSE)
+  R <- diag(3); R[1, 2] <- R[2, 1] <- d$rho_hba1c_weight; R[1, 3] <- R[3, 1] <- d$rho_hba1c_tir
+  ev <- eigen(R, symmetric = TRUE, only.values = TRUE)$values
+  if (min(ev) <= 0) stop("the correlations do not form a valid correlation matrix", call. = FALSE)
+  d$chol <- chol(R)
+  d
+}
+
+#' Simulate a two-arm T2D trial (new vs active control) under both estimands.
+#' Either `true_effect` (efficacy-estimand HbA1c difference, new - control) gives power, or a
+#' prior (normal, optionally mixed with a vague component) gives assurance. A null scenario
+#' at the non-inferiority boundary is always run for each estimand.
+design_assurance <- function(n_per_arm, margin = 0.3, alpha = 0.025, true_effect = NULL,
+                             prior_mean = NULL, prior_sd = NULL, prior_weight = 1, vague_mean = 0, vague_sd = 1,
+                             hierarchy = c("hba1c_ni", "hba1c_sup", "weight_sup", "tir_sup"),
+                             n_sim = 2000, seed = 1, ...) {
+  check_num(n_per_arm, "n_per_arm", 20, 5000); check_num(margin, "margin", 0); check_prob(alpha, "alpha")
+  check_num(n_sim, "n_sim", 200, 20000); check_num(prior_weight, "prior_weight", 0, 1)
+  allowed <- c("hba1c_ni", "hba1c_sup", "weight_sup", "tir_sup")
+  if (!length(hierarchy) || any(!hierarchy %in% allowed) || anyDuplicated(hierarchy)) {
+    stop(sprintf("hierarchy must be distinct hypotheses from: %s", paste(allowed, collapse = ", ")), call. = FALSE)
+  }
+  if (is.null(true_effect) == is.null(prior_mean)) stop("give exactly one of true_effect or a prior", call. = FALSE)
+  if (!is.null(prior_mean) && (is.null(prior_sd) || prior_sd <= 0)) stop("a prior needs prior_sd > 0", call. = FALSE)
+  P <- design_params(list(...))
+  n_per_arm <- round(n_per_arm)
+  set.seed(seed)
+
+  # Treatment-regimen effect implied by an efficacy-estimand effect (analytic, from the model).
+  tr_effect <- function(delta) {
+    m <- function(a, mu) arm_means(mu, P$p_disc[a], P$p_rescue[a], P$retain, P$rescue_hba1c)
+    m(2, P$hba1c_control + delta) - m(1, P$hba1c_control)
+  }
+  slope <- tr_effect(1) - tr_effect(0)
+  boundary <- c(efficacy = margin, treatment_regimen = (margin - tr_effect(0)) / slope)
+
+  run <- function(deltas, hier = hierarchy) {
+    hits <- list(efficacy = NULL, treatment_regimen = NULL)
+    for (b in seq_along(deltas)) {
+      r <- simulate_trial(n_per_arm, deltas[b], P)
+      for (est in names(hits)) hits[[est]] <- rbind(hits[[est]], test_hierarchy(r[[est]], margin, alpha, hier))
+    }
+    hits
+  }
+
+  if (!is.null(true_effect)) {
+    deltas <- rep(true_effect, n_sim); comp <- rep(1L, n_sim)
+  } else {
+    comp <- ifelse(runif(n_sim) < prior_weight, 1L, 2L)
+    deltas <- ifelse(comp == 1L, rnorm(n_sim, prior_mean, prior_sd), rnorm(n_sim, vague_mean, vague_sd))
+  }
+  hits <- run(deltas)
+  mc <- function(p) sqrt(p * (1 - p) / n_sim)
+  summarise <- function(h) lapply(setNames(colnames(h), colnames(h)), function(k) list(p = mean(h[, k]), mc_se = mc(mean(h[, k]))))
+  results <- lapply(hits, summarise)
+  by_component <- NULL
+  if (is.null(true_effect)) {
+    by_component <- lapply(hits, function(h) list(
+      informative = as.list(colMeans(h[comp == 1L, , drop = FALSE])),
+      vague = if (any(comp == 2L)) as.list(colMeans(h[comp == 2L, , drop = FALSE])) else NULL))
+  }
+
+  # Null scenarios: the true effect sits on the NI boundary of each estimand in turn.
+  null <- lapply(names(boundary), function(est) {
+    h <- run(rep(boundary[[est]], n_sim), "hba1c_ni")[[est]][, "hba1c_ni"]
+    p <- mean(h)
+    list(estimand = est, efficacy_effect_at_boundary = boundary[[est]], type1_hba1c_ni = p, mc_se = mc(p),
+         controls_alpha = p <= alpha + 3 * mc(p))
+  })
+
+  list(
+    n_per_arm = n_per_arm, margin = margin, alpha_one_sided = alpha, hierarchy = hierarchy,
+    effect = if (!is.null(true_effect)) list(type = "fixed", efficacy = true_effect, treatment_regimen = tr_effect(true_effect))
+             else list(type = "prior", prior_mean = prior_mean, prior_sd = prior_sd, prior_weight = prior_weight,
+                       vague_mean = vague_mean, vague_sd = vague_sd,
+                       treatment_regimen_at_prior_mean = tr_effect(prior_mean)),
+    quantity = if (is.null(true_effect)) "assurance (probability of success averaged over the prior)" else "power",
+    results = results, by_component = by_component, null_scenarios = null,
+    assumptions = P[setdiff(names(P), "chol")],
+    n_sim = n_sim, seed = seed,
+    label = "ESTIMATED"
+  )
+}

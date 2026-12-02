@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from .audit import AuditLog, sha256
 from .policy import Session, decide
-from .registry import REGISTRY, DesignAssuranceArgs, NmaArgs, ReadDocumentArgs, SiteSelectionArgs, SubmitFindingArgs
+from .registry import REGISTRY, DesignAssuranceArgs, DesignLongitudinalArgs, NmaArgs, ReadDocumentArgs, SiteSelectionArgs, SubmitFindingArgs
 
 TEXT_SUFFIXES = {".txt", ".md", ".json"}
 CONTRAST_FIELDS = ("study", "treatment", "comparator", "estimate", "se", "ci_low", "ci_high", "ci_level")
@@ -44,7 +44,7 @@ def stats_payload(args, session: Session, docs_root: Path) -> tuple[dict, dict]:
                 "studies": sorted({r["study"] for r in rows}), "n_contrasts": len(rows),
                 "mixing_rationale": args.mixing_rationale}
         return payload, prov
-    if isinstance(args, DesignAssuranceArgs):
+    if isinstance(args, (DesignAssuranceArgs, DesignLongitudinalArgs)):
         payload = args.model_dump(exclude_none=True, exclude={"prior_run_id"})
         prov = {}
         if args.prior_run_id:

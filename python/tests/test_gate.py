@@ -20,7 +20,7 @@ def fake_stats(request: httpx.Request) -> httpx.Response:
     if request.url.path == "/nma":
         return httpx.Response(200, json={"n_contrasts": len(body["contrasts"]), "label": "EXACT",
                                          "predictive_new_trial": {"mean": -0.58, "sd": 0.40}})
-    if request.url.path == "/design_assurance":
+    if request.url.path in ("/design_assurance", "/design_longitudinal"):
         return httpx.Response(200, json={"received": body, "label": "ESTIMATED"})
     return httpx.Response(404, json={"error": "unknown"})
 
@@ -184,3 +184,13 @@ def test_site_selection_loads_both_datasets_from_the_documents_folder(env, tmp_p
     assert call(client, "site_selection", {"counties_dataset": "sap.md", "sites_dataset": "sites/s.json"})["rule"] \
         == "documents_confined"
     assert call(client, "site_selection", {"weights": [1.5]})["rule"] == "valid_args"
+
+
+def test_design_longitudinal_needs_a_logged_prior_and_counts_as_a_null_scenario(env):
+    client, _ = env
+    assert call(client, "design_longitudinal", {"n_per_arm": 300})["rule"] == "prior_provenance"
+    assert call(client, "design_longitudinal", {"n_per_arm": 300, "prior_run_id": "nope"})["rule"] == "prior_provenance"
+    nma = call(client, "nma", {"dataset": "evidence.json", "estimands": ["efficacy"], "reference": "pbo", "target": ["x", "pbo"]})
+    r = call(client, "design_longitudinal", {"n_per_arm": 300, "prior_run_id": nma["run_id"], "p_leave": 0.3})
+    assert r["allowed"] and r["result"]["provenance"]["prior_mean"] == -0.58
+    assert call(client, "design_longitudinal", {"n_per_arm": 300, "true_effect": -0.3, "p_leave": 2})["rule"] == "valid_args"
