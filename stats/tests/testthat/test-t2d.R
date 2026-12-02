@@ -196,3 +196,36 @@ test_that("97.5% intervals give the right standard error", {
   r <- nma_normal(d, "A", c("B", "A"))
   expect_equal(r$fixed_effect$se, 0.53 / (2 * qnorm(0.9875)), tolerance = 1e-10)
 })
+
+test_that("meta-regression recovers a known shared effect modifier", {
+  # Placebo-controlled trials whose effect is -1 + 0.5 * x, plus an active-vs-active trial.
+  d <- data.frame(study = c("A", "B", "C", "D", "E", "F"),
+                  treatment = c("x", "x", "y", "y", "x", "x"), comparator = c("p", "p", "p", "p", "y", "p"),
+                  estimate = c(-1, -0.5, -1.5, -1, -0.5 + 0, -0.75), se = 0.05, cov = c(0, 1, 0, 1, NA, 0.5))
+  d$estimate[5] <- 0.5   # x - y at any covariate value: (-1) - (-1.5)
+  r <- nma_normal(d, "p", c("x", "y"), tau_prior_sd = 0.01, covariate = "cov")
+  expect_equal(r$covariate_effect$mean, 0.5, tolerance = 1e-3)
+  expect_equal(r$posterior$mean, 0.5, tolerance = 1e-3)
+  expect_equal(r$effects_vs_reference[[1]]$mean, -1, tolerance = 1e-3)
+  # Centring shifts the effects vs placebo but not the covariate effect.
+  r2 <- nma_normal(d, "p", c("x", "p"), tau_prior_sd = 0.01, covariate = "cov", covariate_center = 1)
+  expect_equal(r2$posterior$mean, -0.5, tolerance = 1e-3)
+  expect_equal(r2$covariate_effect$mean, 0.5, tolerance = 1e-3)
+})
+
+test_that("covariate errors are explicit", {
+  d <- data.frame(study = c("A", "B"), treatment = "x", comparator = "p", estimate = c(-1, -1.2), se = 0.1, cov = c(1, 1))
+  expect_error(nma_normal(d, "p", c("x", "p"), covariate = "cov"), "does not vary")
+  expect_error(nma_normal(d, "p", c("x", "p"), covariate = "nope"), "lack the covariate")
+  d$cov <- c(1, NA)
+  expect_error(nma_normal(d, "p", c("x", "p"), covariate = "cov"), "against the reference")
+})
+
+test_that("covariate LOO on the evidence file runs and drops the covariate when it cannot be estimated", {
+  path <- "../../../data/docs/evidence/incretin_hba1c.json"
+  skip_if_not(file.exists(path))
+  e <- jsonlite::fromJSON(path)$contrasts; e <- e[e$estimand == "efficacy", ]
+  L <- nma_loo(e, "placebo", covariate = "baseline_hba1c", covariate_center = 8)
+  expect_equal(L$summary$n_predicted, 18)
+  expect_true(L$summary$coverage > 0 && L$summary$coverage <= 1)
+})

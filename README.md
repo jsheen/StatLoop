@@ -103,7 +103,14 @@ contrasts are predicted from the rest:
 - Coverage of 95% predictive intervals: 89%
 - The misses are SURPASS-5, which added tirzepatide to titrated insulin. Its placebo arm improved
   as well, so the placebo-adjusted effects are smaller. That is a transitivity violation the
-  validation found by itself, and the next step is meta-regression on background therapy.
+  validation found by itself.
+
+**1b. Do effect modifiers help?** Meta-regression on background insulin, and separately on
+baseline HbA1c, lowers the log score in the same test (−0.76 and −0.85 vs −0.59), so both are
+rejected. SURPASS-5 is set apart by insulin titrated to target in both arms, a feature no other
+trial shares. Dropping it moves the prior from N(−0.37, 0.22²) to N(−0.49, 0.16²), and the
+probability of success at 400 per arm from 69% to 83%. The report flags this for the statistician
+to decide; the primary analysis keeps all trials.
 
 **2. How likely is each design to succeed?** A new incretin is compared with semaglutide 1 mg,
 under the NMA-based robust prior. Success means NI and then superiority on HbA1c, under the

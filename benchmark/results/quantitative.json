@@ -288,6 +288,7 @@
     "skipped": {
       "SUSTAIN 7 semaglutide_1mg vs dulaglutide_1.5mg": "a treatment is not connected without this study"
     },
+    "covariate": {},
     "note": "contrasts from the same held-out study are scored separately (their correlation is ignored)",
     "label": "EXACT"
   },

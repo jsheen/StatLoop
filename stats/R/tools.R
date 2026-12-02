@@ -173,6 +173,36 @@ nma_fit_tau <- function(y, X, d, tau) {
   list(b = drop(b), cov = Pinv, ll = ll, Q = as.numeric(t(r) %*% W %*% r))
 }
 
+# Design matrix for basic effects vs `reference`, plus an optional trial-level effect modifier.
+# With a covariate x, every active-vs-reference contrast gains beta * x (one beta shared by all
+# active treatments), so active-vs-active contrasts are unchanged: the standard "common
+# interaction" NMA meta-regression (Dias et al., NICE TSD 3). Effects are those at x = 0.
+nma_row <- function(treatment, comparator, basic, reference, x = NULL) {
+  r <- setNames(numeric(length(basic)), basic)
+  if (treatment != reference) r[treatment] <- 1
+  if (comparator != reference) r[comparator] <- r[comparator] - 1
+  if (!is.null(x)) r <- c(r, beta = x * ((comparator == reference) - (treatment == reference)))
+  r
+}
+
+nma_design <- function(d, basic, reference, covariate = NULL) {
+  rows <- lapply(seq_len(nrow(d)), function(i)
+    nma_row(d$treatment[i], d$comparator[i], basic, reference, if (is.null(covariate)) NULL else d[[covariate]][i]))
+  do.call(rbind, rows)
+}
+
+check_covariate <- function(d, covariate, reference) {
+  if (is.null(covariate)) return(invisible())
+  if (!(covariate %in% names(d))) stop(sprintf("contrasts lack the covariate column '%s'", covariate), call. = FALSE)
+  x <- suppressWarnings(as.numeric(d[[covariate]]))
+  if (any(!is.finite(x) & (d$treatment == reference | d$comparator == reference))) {
+    stop(sprintf("covariate '%s' must be numeric for every contrast against the reference", covariate), call. = FALSE)
+  }
+  if (length(unique(x[is.finite(x)])) < 2) stop(sprintf("covariate '%s' does not vary, so its effect is not identifiable", covariate), call. = FALSE)
+  per_study <- tapply(x, d$study, function(v) length(unique(v[is.finite(v)])))
+  if (any(per_study > 1)) stop(sprintf("covariate '%s' must be constant within each study", covariate), call. = FALSE)
+}
+
 mixture_quantile <- function(p, w, m, s) {
   f <- function(x) sum(w * pnorm(x, m, s)) - p
   lo <- min(m - 10 * s); hi <- max(m + 10 * s)
@@ -184,8 +214,14 @@ mixture_quantile <- function(p, w, m, s) {
 #' posterior is Gaussian, so the posterior is a finite mixture over a tau grid: no MCMC.
 #' Returns the posterior of `target` = effect(target[1]) - effect(target[2]) and the
 #' predictive distribution of that effect in a new trial, which serves as a data-driven prior.
-nma_normal <- function(contrasts, reference, target, tau_prior_sd = 0.2, grid_n = 201, level = 0.95) {
+nma_normal <- function(contrasts, reference, target, tau_prior_sd = 0.2, grid_n = 201, level = 0.95,
+                       covariate = NULL, covariate_center = 0) {
   d <- as_contrasts(contrasts)
+  if (!is.null(covariate)) {
+    check_covariate(d, covariate, reference)
+    x <- suppressWarnings(as.numeric(d[[covariate]])); x[!is.finite(x)] <- 0  # unused: no arm is the reference
+    d[[covariate]] <- x - covariate_center
+  }
   check_num(tau_prior_sd, "tau_prior_sd", 0, lo_open = TRUE)
   trts <- sort(unique(c(d$treatment, d$comparator)))
   if (!(reference %in% trts)) stop(sprintf("reference '%s' is not in the network", reference), call. = FALSE)
@@ -198,15 +234,10 @@ nma_normal <- function(contrasts, reference, target, tau_prior_sd = 0.2, grid_n 
                  paste(vapply(comps, paste, "", collapse = " + "), collapse = " | ")), call. = FALSE)
   }
   basic <- setdiff(trts, reference)
-  X <- matrix(0, nrow(d), length(basic), dimnames = list(NULL, basic))
-  for (i in seq_len(nrow(d))) {
-    if (d$treatment[i] != reference) X[i, d$treatment[i]] <- 1
-    if (d$comparator[i] != reference) X[i, d$comparator[i]] <- -1
-  }
+  X <- nma_design(d, basic, reference, covariate)
+  if (qr(X)$rank < ncol(X)) stop("the effects are not identifiable from this network (and covariate)", call. = FALSE)
   y <- d$estimate
-  l <- setNames(numeric(length(basic)), basic)
-  if (target[1] != reference) l[target[1]] <- 1
-  if (target[2] != reference) l[target[2]] <- l[target[2]] - 1
+  l <- nma_row(target[1], target[2], basic, reference, if (is.null(covariate)) NULL else 0)
 
   taus <- seq(0, 5 * tau_prior_sd, length.out = grid_n)
   fits <- lapply(taus, function(t) nma_fit_tau(y, X, d, t))
@@ -223,7 +254,15 @@ nma_normal <- function(contrasts, reference, target, tau_prior_sd = 0.2, grid_n 
   }
 
   fe <- fits[[1]]
-  df <- nrow(d) - length(basic)
+  df <- nrow(d) - ncol(X)
+  cov_effect <- NULL
+  if (!is.null(covariate)) {
+    mb <- vapply(fits, function(f) f$b[["beta"]], 0); sb <- vapply(fits, function(f) sqrt(f$cov["beta", "beta"]), 0)
+    mean_b <- sum(w * mb)
+    cov_effect <- list(covariate = covariate, mean = mean_b, sd = sqrt(sum(w * (sb^2 + mb^2)) - mean_b^2),
+                       lower = mixture_quantile(a, w, mb, sb), upper = mixture_quantile(1 - a, w, mb, sb),
+                       meaning = sprintf("change in every active-vs-reference effect per unit of the covariate; results are at covariate = %g", covariate_center))
+  }
   effects_vs_ref <- lapply(basic, function(k) {
     mk <- vapply(fits, function(f) f$b[k], 0)
     sk <- vapply(fits, function(f) sqrt(f$cov[k, k]), 0)
@@ -278,6 +317,7 @@ nma_normal <- function(contrasts, reference, target, tau_prior_sd = 0.2, grid_n 
     fixed_effect = list(mean = sum(l * fe$b), se = sqrt(drop(t(l) %*% fe$cov %*% l)),
                         Q = fe$Q, df = df, p_heterogeneity = if (df > 0) pchisq(fe$Q, df, lower.tail = FALSE) else NULL),
     effects_vs_reference = effects_vs_ref,
+    covariate_effect = cov_effect,
     direct_vs_indirect = split_check,
     method = sprintf("contrast-based normal NMA; posterior over a %d-point tau grid; multi-arm covariance approximated by equal arm variances", grid_n),
     label = "EXACT"
@@ -541,8 +581,14 @@ graph_check <- function(hypotheses, weights, transitions, alpha = 0.025, corr = 
 #' widened by the study's own standard error. Scores: z-scores, coverage of the central
 #' `level` predictive interval, and the log predictive density, compared with a fixed-effect
 #' predictor (heterogeneity ignored) and a vague N(0, vague_sd^2) predictor.
-nma_loo <- function(contrasts, reference, tau_prior_sd = 0.2, level = 0.95, vague_sd = 1, grid_n = 101) {
+nma_loo <- function(contrasts, reference, tau_prior_sd = 0.2, level = 0.95, vague_sd = 1, grid_n = 101,
+                    covariate = NULL, covariate_center = 0) {
   d <- as_contrasts(contrasts)
+  if (!is.null(covariate)) {
+    check_covariate(d, covariate, reference)
+    x <- suppressWarnings(as.numeric(d[[covariate]])); x[!is.finite(x)] <- 0  # unused: no arm is the reference
+    d[[covariate]] <- x - covariate_center
+  }
   out <- list(); skipped <- list()
   for (s in unique(d$study)) {
     held <- d[d$study == s, ]; rest <- d[d$study != s, ]
@@ -559,14 +605,14 @@ nma_loo <- function(contrasts, reference, tau_prior_sd = 0.2, level = 0.95, vagu
       }
       # Mixture predictive, computed directly so the density is exact.
       basic <- setdiff(keep, reference)
-      X <- matrix(0, nrow(rest), length(basic), dimnames = list(NULL, basic))
-      for (j in seq_len(nrow(rest))) {
-        if (rest$treatment[j] != reference) X[j, rest$treatment[j]] <- 1
-        if (rest$comparator[j] != reference) X[j, rest$comparator[j]] <- -1
+      cv <- covariate
+      if (!is.null(cv) && length(unique(rest[[cv]][rest$treatment == reference | rest$comparator == reference])) < 2) cv <- NULL  # covariate not estimable without this study
+      X <- nma_design(rest, basic, reference, cv)
+      if (qr(X)$rank < ncol(X)) {
+        skipped[[paste(s, h$treatment, "vs", h$comparator)]] <- "effects not identifiable without this study"
+        next
       }
-      l <- setNames(numeric(length(basic)), basic)
-      if (h$treatment != reference) l[h$treatment] <- 1
-      if (h$comparator != reference) l[h$comparator] <- l[h$comparator] - 1
+      l <- nma_row(h$treatment, h$comparator, basic, reference, if (is.null(cv)) NULL else h[[cv]])
       taus <- seq(0, 5 * tau_prior_sd, length.out = grid_n)
       fits <- lapply(taus, function(t) nma_fit_tau(rest$estimate, X, rest, t))
       lp <- vapply(fits, `[[`, 0, "ll") + dnorm(taus, 0, tau_prior_sd, log = TRUE)
@@ -599,6 +645,7 @@ nma_loo <- function(contrasts, reference, tau_prior_sd = 0.2, level = 0.95, vagu
                    mean_logscore = list(nma = mean(p$logscore_nma), fixed_effect = mean(p$logscore_fixed),
                                         vague = mean(p$logscore_vague))),
     skipped = skipped,
+    covariate = covariate,
     note = "contrasts from the same held-out study are scored separately (their correlation is ignored)",
     label = "EXACT"
   )

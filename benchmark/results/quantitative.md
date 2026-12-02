@@ -40,7 +40,21 @@ Higher log scores are better; a difference of 1 means the observed result was e^
 
 Not predictable from the rest of the network: SUSTAIN 7 semaglutide_1mg vs dulaglutide_1.5mg.
 
-Misses: SURPASS-5. SURPASS-5 added tirzepatide to titrated insulin glargine; its placebo arm also improved (−0.93 points), so placebo-adjusted effects are smaller than in drug-naive trials. This is a transitivity violation (background therapy modifies the effect), and it points to meta-regression on background therapy as the next step.
+Misses: SURPASS-5. SURPASS-5 added tirzepatide to titrated insulin glargine; with insulin titrated to target in both arms, its placebo arm also improved (−0.86 points), so placebo-adjusted effects are smaller. This is a transitivity violation; section 1b tests whether a trial-level covariate explains it.
+
+### 1b. Do trial-level effect modifiers improve the prediction?
+
+Common-interaction meta-regression (one coefficient shared by all active-vs-placebo effects; NICE TSD 3), scored by the same leave-one-trial-out test. Covariate values are in the evidence file with their sources.
+
+| Model | Coverage of 95% PI | RMS z | Mean log score | Covariate effect (95% CrI) |
+|---|---|---|---|---|
+| No covariate | 89% | 1.40 | -0.59 | — |
+| Background basal insulin (yes/no) | 72% | 1.44 | -0.76 | 0.22 (-0.12, 0.55) |
+| Baseline HbA1c (per 1 point, centred at 8%) | 72% | 1.48 | -0.85 | 0.45 (-0.43, 1.33) |
+
+Neither covariate helps: both lower the log score. SURPASS-5 and SUSTAIN 5 both add drug to basal insulin and both have high baselines, but their residuals have opposite signs. What sets SURPASS-5 apart is that insulin was titrated to target in **both** arms, so its placebo arm improved too; that feature occurs in one trial and cannot be validated. The benchmark therefore rejects two plausible modifiers instead of letting them into the prior.
+
+**Decision for the statistician.** Excluding SURPASS-5 moves the prior for tirzepatide 15 mg vs semaglutide 1 mg from N(-0.37, 0.22²) to N(-0.49, 0.16²). Whether a titrated-insulin trial is relevant to the planned population is a clinical judgement, so the tool reports both and the primary analysis below keeps all trials (the more conservative prior).
 
 ## 2. How likely is each design to succeed?
 
@@ -98,6 +112,7 @@ Probability of success under the treatment-regimen estimand. The ordering of des
 
 ## Limitations
 
+- Prior without SURPASS-5: probability of success at 400 per arm would be 83% (treatment-regimen) instead of 69%.
 - 8 trials; heterogeneity and transitivity (background therapy, duration) limit the prior, as the SURPASS-5 misses show.
 - The design model's discontinuation, rescue and retention parameters are assumptions (shown above and varied in the robustness table).
 - Both conventional and workflow designs are scored with the same simulation model; the robustness table guards against tuning to that model.

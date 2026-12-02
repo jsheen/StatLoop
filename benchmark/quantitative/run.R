@@ -41,7 +41,26 @@ for (i in seq_len(nrow(p))) say("| %s | %s vs %s | %s | %s (%s) | %s | %s |", p$
 if (length(loo$skipped)) say("\nNot predictable from the rest of the network: %s.", paste(names(loo$skipped), collapse = "; "))
 misses <- unique(p$study[!p$covered])
 say("\nMisses: %s. %s\n", if (length(misses)) paste(misses, collapse = ", ") else "none",
-    if ("SURPASS-5" %in% misses) "SURPASS-5 added tirzepatide to titrated insulin glargine; its placebo arm also improved (−0.93 points), so placebo-adjusted effects are smaller than in drug-naive trials. This is a transitivity violation (background therapy modifies the effect), and it points to meta-regression on background therapy as the next step." else "")
+    if ("SURPASS-5" %in% misses) "SURPASS-5 added tirzepatide to titrated insulin glargine; with insulin titrated to target in both arms, its placebo arm also improved (−0.86 points), so placebo-adjusted effects are smaller. This is a transitivity violation; section 1b tests whether a trial-level covariate explains it." else "")
+
+# ---- 1b. Effect modifiers (meta-regression) ---------------------------------------------
+say("### 1b. Do trial-level effect modifiers improve the prediction?\n")
+say("Common-interaction meta-regression (one coefficient shared by all active-vs-placebo effects; NICE TSD 3), scored by the same leave-one-trial-out test. Covariate values are in the evidence file with their sources.\n")
+say("| Model | Coverage of 95%% PI | RMS z | Mean log score | Covariate effect (95%% CrI) |\n|---|---|---|---|---|")
+mods <- list("No covariate" = list(NULL, 0), "Background basal insulin (yes/no)" = list("background_insulin", 0),
+             "Baseline HbA1c (per 1 point, centred at 8%)" = list("baseline_hba1c", 8))
+for (nm in names(mods)) {
+  cv <- mods[[nm]][[1]]; cc <- mods[[nm]][[2]]
+  L <- nma_loo(eff, "placebo", covariate = cv, covariate_center = cc)$summary
+  b <- if (is.null(cv)) "—" else with(nma_normal(eff, "placebo", c("tirzepatide_15mg", "semaglutide_1mg"), covariate = cv,
+                                                  covariate_center = cc)$covariate_effect, sprintf("%s (%s, %s)", r2(mean), r2(lower), r2(upper)))
+  say("| %s | %.0f%% | %s | %s | %s |", nm, 100 * L$coverage, r2(L$rms_z), r2(L$mean_logscore$nma), b)
+}
+no5 <- nma_normal(eff[eff$study != "SURPASS-5", ], "placebo", c("tirzepatide_15mg", "semaglutide_1mg"))$predictive_new_trial
+say("\nNeither covariate helps: both lower the log score. SURPASS-5 and SUSTAIN 5 both add drug to basal insulin and both have high baselines, but their residuals have opposite signs. What sets SURPASS-5 apart is that insulin was titrated to target in **both** arms, so its placebo arm improved too; that feature occurs in one trial and cannot be validated. The benchmark therefore rejects two plausible modifiers instead of letting them into the prior.\n")
+say("**Decision for the statistician.** Excluding SURPASS-5 moves the prior for tirzepatide 15 mg vs semaglutide 1 mg from N(%s, %s²) to N(%s, %s²). Whether a titrated-insulin trial is relevant to the planned population is a clinical judgement, so the tool reports both and the primary analysis below keeps all trials (the more conservative prior).\n",
+    r2(fit0 <- nma_normal(eff, "placebo", c("tirzepatide_15mg", "semaglutide_1mg"))$predictive_new_trial$mean), r2(nma_normal(eff, "placebo", c("tirzepatide_15mg", "semaglutide_1mg"))$predictive_new_trial$sd),
+    r2(no5$mean), r2(no5$sd))
 
 # ---- 2. Design efficiency ---------------------------------------------------------------
 fit <- nma_normal(eff, "placebo", c("tirzepatide_15mg", "semaglutide_1mg"))
@@ -115,6 +134,9 @@ for (nm in names(scen)) {
 }
 say("\nProbability of success under the treatment-regimen estimand. The ordering of designs, and the gap between B's claimed 90%% and its real chance, persist across scenarios.\n")
 say("## Limitations\n")
+a5 <- design_assurance(n_eff, prior_mean = no5$mean, prior_sd = no5$sd, prior_weight = w, hierarchy = hier, n_sim = n_sim, seed = 2026)
+say("- Prior without SURPASS-5: probability of success at %d per arm would be %.0f%% (treatment-regimen) instead of %.0f%%.", n_eff,
+    100 * a5$results$treatment_regimen$hba1c_sup$p, 100 * at(n_eff, "tr"))
 say("- %d trials; heterogeneity and transitivity (background therapy, duration) limit the prior, as the SURPASS-5 misses show.", length(unique(eff$study)))
 say("- The design model's discontinuation, rescue and retention parameters are assumptions (shown above and varied in the robustness table).")
 say("- Both conventional and workflow designs are scored with the same simulation model; the robustness table guards against tuning to that model.")
