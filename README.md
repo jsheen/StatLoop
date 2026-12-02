@@ -49,7 +49,8 @@ Everything above except the review agent runs without an LLM or API key, from a 
 Productivity gains for statisticians have not been measured yet.
 
 For context, [AI and ML in clinical development](docs/ai-in-clinical-development.md) maps the
-emerging areas, the precedents at Genentech and Roche, and where StatLoop fits.
+emerging areas, the precedents at Genentech and Roche, and where StatLoop fits. [Agentic workflows compared](docs/agentic-workflows-comparison.md) sets
+StatLoop against published agentic trial-design systems, including where it is weaker.
 
 ## Quick start
 
