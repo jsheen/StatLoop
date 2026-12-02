@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:1600px;height:1100px;background:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1d1f24;padding:44px 56px}
+body{width:1600px;height:1170px;background:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1d1f24;padding:44px 56px}
 h1{font-size:34px;font-weight:700;letter-spacing:-0.3px}
 .sub{font-size:19px;color:#5b5f6a;margin-top:6px}
 h2{font-size:15px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#6b6f7a;margin:34px 0 14px}
@@ -34,7 +34,7 @@ h2{font-size:15px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
 .tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.8px;background:#d98a00;color:#fff;border-radius:4px;padding:1px 6px;margin-bottom:4px}
 .arrow{width:30px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#6b6f7a}
 .checks{flex-wrap:wrap}
-.ck{flex:1 1 30%}
+.ck{flex:1 1 22%}
 </style></head><body>
 <h1>Stat in the Loop: AI-assisted Phase 3 design and SAP review</h1>
 <div class="sub">Worked use case: a new incretin vs semaglutide 1 mg in type 2 diabetes (HbA1c, body weight, CGM time in range)</div>
@@ -56,9 +56,11 @@ h2{font-size:15px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
   <div class="card"><div class="t"><span class="n">2</span>Priors</div>
     <p>Bayesian network meta-analysis of 9 published SUSTAIN and SURPASS trials, every number and estimand checked against its source.</p></div>
   <div class="card"><div class="t"><span class="n">3</span>Design</div>
-    <p>Simulates non-inferiority-then-superiority designs; assurance under both ICH E9(R1) estimands.</p></div>
-  <div class="card"><div class="t"><span class="n">4</span>CGM</div>
-    <p>Time in range as a key secondary endpoint, including the power lost to a CGM substudy.</p></div>
+    <p>Assurance for non-inferiority-then-superiority designs under both ICH E9(R1) estimands, including CGM time in range.</p></div>
+  <div class="card"><div class="t"><span class="n">4</span>Longitudinal</div>
+    <p>Visit-level trials with dose escalation, dropout and rescue, analysed by MMRM and multiple imputation.</p></div>
+  <div class="card"><div class="t"><span class="n">5</span>Sites</div>
+    <p>Chooses trial sites from public data, balancing enrolment speed against representativeness.</p></div>
 </div>
 <div class="loop">
   <div class="step human"><span class="tag">HUMAN</span><b>Statistician frames it</b>Sets the question, which evidence counts, the estimand and the prior weight</div>
@@ -75,15 +77,19 @@ h2{font-size:15px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
 <h2>How it is checked</h2>
 <div class="checks">
   <div class="ck"><span class="badge done">DONE</span><div class="t">Statistics tools</div>
-    <p>102 automated tests against closed forms and published designs, set to run in CI on every push. Example: SURPASS-2 sizing reproduced (464 per arm vs 468 stated).</p></div>
+    <p>135 R and 23 Python tests against closed forms and published designs, run in CI. Example: SURPASS-2 sizing reproduced (464 per arm vs 468).</p></div>
   <div class="ck"><span class="badge done">DONE</span><div class="t">Whole system</div>
-    <p>14 of 14 end-to-end checks through the gate, including refused calls: mixed estimands, priors without a source.</p></div>
+    <p>16 of 16 end-to-end checks through the gate, including refused calls: mixed estimands, priors without a source.</p></div>
   <div class="ck"><span class="badge done">DONE</span><div class="t">Prior predicts unseen trials</div>
-    <p>Leave-one-trial-out over 8 trials: log score −0.59 vs −1.93 for a vague prior; 89% of 95% intervals cover (misses flag insulin-background trials).</p></div>
+    <p>Log score −0.59 vs −1.93 for a vague prior; 89% coverage. Two plausible effect modifiers rejected: they predicted worse.</p></div>
   <div class="ck"><span class="badge done">DONE</span><div class="t">Design efficiency</div>
-    <p>Point-guess design claims 90% power, real chance 55%. Evidence-based 400 per arm vs conservative 795: 50% fewer patients for 6 points less success.</p></div>
+    <p>A design claiming 90% power has a 55% real chance. Evidence-based sizing: 50% fewer patients for 6 points less success.</p></div>
+  <div class="ck"><span class="badge done">DONE</span><div class="t">Longitudinal design</div>
+    <p>Agrees with the simpler model (76% / 70% vs 75% / 69%); type I error held. Amount of dropout matters, timing barely.</p></div>
+  <div class="ck"><span class="badge done">DONE</span><div class="t">Site selection</div>
+    <p>About twice as fast as the most experienced sites (11 vs 22 months to 800 patients) and more representative.</p></div>
   <div class="ck"><span class="badge pend">READY, NOT YET RUN</span><div class="t">Agent accuracy</div>
-    <p>Seeded-defect benchmark: 3 document sets with 14 hidden defects, plus 1 clean set to catch false alarms. Scored as defects found and false positives.</p></div>
+    <p>3 document sets with 14 hidden defects, plus 1 clean set to catch false alarms.</p></div>
   <div class="ck plan-box"><span class="badge plan">PLANNED</span><div class="t">Productivity</div>
     <p>Not measured yet. Plan: reviewer time and defects caught, with and without the tool.</p></div>
 </div>

@@ -6,7 +6,7 @@ every action, and the statistician frames the question and signs off.
 
 ![Stat in the Loop overview: where it is used, what it does, and how it is checked](docs/statloop_overview.png)
 
-<sub>Source: `docs/src/overview.html`. Re-render with headless Chrome at 1600×1100, scale factor 2.</sub>
+<sub>Source: `docs/src/overview.html`. Re-render with headless Chrome at 1600×1170, scale factor 2.</sub>
 
 The worked use case is the **end-of-Phase-2 decision for a type 2 diabetes drug**: a new
 incretin compared with semaglutide 1 mg on HbA1c, body weight and CGM time in range.
