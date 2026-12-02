@@ -1,0 +1,57 @@
+# Stat in the Loop. The networks enforce the policy gate:
+#   agent  -> gate only (plus the Claude API through `egress`)
+#   gate   -> stats, with read-only documents; no internet
+#   stats  -> nothing; no internet
+name: statloop
+
+x-image-tag: &tag ${STATLOOP_TAG:-dev}
+
+services:
+  stats:
+    build: ./stats
+    image: statloop-stats:${STATLOOP_TAG:-dev}
+    networks: [toolnet]
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "Rscript", "-e", "quit(status = as.integer(!grepl('ok', readLines('http://localhost:8000/health'))))"]
+      interval: 10s
+      retries: 6
+
+  gate:
+    build: ./python
+    image: statloop-py:${STATLOOP_TAG:-dev}
+    networks: [toolnet, agentnet]
+    environment:
+      STATLOOP_STATS_URL: http://stats:8000
+      STATLOOP_DOCS: /docs
+      STATLOOP_AUDIT: /audit/audit.jsonl
+      STATLOOP_IMAGE: statloop-py:${STATLOOP_TAG:-dev}
+    volumes:
+      - ./data/docs:/docs:ro
+      - ./audit:/audit
+    depends_on:
+      stats: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      retries: 6
+
+  agent:
+    image: statloop-py:${STATLOOP_TAG:-dev}
+    profiles: [agent]
+    networks: [agentnet, egress]
+    environment:
+      STATLOOP_GATE_URL: http://gate:8080
+      STATLOOP_PROVIDER: ${STATLOOP_PROVIDER:-anthropic}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AWS_REGION: ${AWS_REGION:-}
+    depends_on:
+      gate: { condition: service_healthy }
+    entrypoint: ["python", "-m"]
+    command: ["statloop.agent.main"]
+
+networks:
+  toolnet: { internal: true }
+  agentnet: { internal: true }
+  egress: {}

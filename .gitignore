@@ -1,0 +1,9 @@
+ignore/
+.DS_Store
+
+# Build and run artefacts
+audit/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
