@@ -64,55 +64,55 @@ Hypothetical new dual incretin vs semaglutide 1 mg, analogue tirzepatide 15 mg. 
 
 | Design | n per arm | What the SAP would claim | Probability of success, treatment-regimen | Efficacy estimand |
 |---|---|---|---|---|
-| A. Sized for non-inferiority (90% power at no difference, 20% dropout) | 354 | 90% power for NI | 65% | 73% |
-| B. Sized for superiority at the prior's point estimate (-0.37; 90% power, 20% dropout) | 231 | 90% power for superiority | **55%** | 68% |
+| A. Sized for non-inferiority (90% power at no difference, 20% dropout) | 354 | 90% power for NI | 66% | 73% |
+| B. Sized for superiority at the prior's point estimate (-0.37; 90% power, 20% dropout) | 231 | 90% power for superiority | **60%** | 68% |
 | C. Sized for superiority at a conservative guess (-0.20; 90% power, 20% dropout) | 795 | 90% power for superiority | 75% | 80% |
 
 ### Assurance curve (type I error at the margin checked at every n)
 
 | n per arm | P(success), treatment-regimen | P(success), efficacy | Informative component only (treatment-regimen) | Type I error at margin, treatment-regimen / efficacy | Within Monte Carlo error of 0.025 |
 |---|---|---|---|---|---|
-| 150 | 39% | 62% | 41% | 0.025 / 0.025 | yes |
-| 200 | 51% | 67% | 55% | 0.021 / 0.028 | yes |
-| 231 | 55% | 68% | 59% | 0.021 / 0.027 | yes |
-| 250 | 57% | 70% | 61% | 0.025 / 0.026 | yes |
-| 300 | 63% | 72% | 68% | 0.032 / 0.018 | yes |
-| 354 | 65% | 73% | 71% | 0.026 / 0.025 | yes |
-| 400 | 69% | 75% | 75% | 0.030 / 0.022 | yes |
+| 150 | 52% | 62% | 55% | 0.033 / 0.025 | yes |
+| 200 | 58% | 67% | 62% | 0.022 / 0.028 | yes |
+| 231 | 60% | 68% | 64% | 0.021 / 0.027 | yes |
+| 250 | 61% | 70% | 65% | 0.028 / 0.026 | yes |
+| 300 | 64% | 72% | 70% | 0.034 / 0.018 | yes |
+| 354 | 66% | 73% | 72% | 0.026 / 0.025 | yes |
+| 400 | 69% | 75% | 75% | 0.029 / 0.022 | yes |
 | 500 | 71% | 77% | 78% | 0.025 / 0.024 | yes |
-| 600 | 73% | 78% | 79% | 0.032 / 0.027 | yes |
+| 600 | 73% | 78% | 79% | 0.034 / 0.027 | yes |
 | 795 | 75% | 80% | 82% | 0.029 / 0.029 | yes |
 | 800 | 76% | 80% | 83% | 0.031 / 0.018 | yes |
 | 1000 | 76% | 81% | 83% | 0.024 / 0.032 | yes |
 
-Each type I error above comes from 2000 simulated trials (SE about 0.0035), so single values near 0.03 are noise. A precise check at 354 per arm with 10000 trials gives 0.0234 (treatment-regimen) and 0.0265 (efficacy), SE 0.0016.
+Each type I error above comes from 2000 simulated trials (SE about 0.0035), so single values near 0.03 are noise. A precise check at 354 per arm with 10000 trials gives 0.0237 (treatment-regimen) and 0.0265 (efficacy), SE 0.0016.
 
 
 The curve flattens near 76%: about 24% of the prior mass (vague component and an informative tail) is on effects too small or in the wrong direction for any n to show superiority. Assurance also falls short of the nominal 90% because the prior is uncertain and discontinuation and rescue dilute the treatment-regimen effect.
 
 ### What the workflow changes
 
-- **Design B promises 90% but delivers 55%** under the protocol's own estimand. Without assurance and estimand-aware simulation, the sponsor would believe the trial is far safer than it is.
-- **Design A (354 per arm)** reaches 65%; reaching 90% of the achievable plateau (69%) takes about 400 per arm.
-- **Beyond about 400 per arm, patients buy little**: going from 400 to 1000 per arm (+600 per arm) adds 8 percentage points. A design sized by guessing a smaller effect would land on the flat part of the curve.
+- **Design B promises 90% but delivers 60%** under the protocol's own estimand. Without assurance and estimand-aware simulation, the sponsor would believe the trial is far safer than it is.
+- **Design A (354 per arm)** reaches 66%; reaching 90% of the achievable plateau (69%) takes about 400 per arm.
+- **Beyond about 400 per arm, patients buy little**: going from 400 to 1000 per arm (+600 per arm) adds 7 percentage points. A design sized by guessing a smaller effect would land on the flat part of the curve.
 - **Against design C (795 per arm)**, the evidence-based 400 per arm uses 395 fewer patients per arm (790 fewer in total, 50% fewer) for a loss of 6 percentage points in probability of success (69% vs 75%).
-- The quantitative result is therefore not a smaller n than every conventional design. The workflow shows where the probability of success actually is: it exposes B's overstatement (90% claimed vs 55% real), places A just below the efficient region, and shows how much an oversized trial would waste, with α checked at every n.
+- The quantitative result is therefore not a smaller n than every conventional design. The workflow shows where the probability of success actually is: it exposes B's overstatement (90% claimed vs 60% real), places A just below the efficient region, and shows how much an oversized trial would waste, with α checked at every n.
 
 ### Robustness
 
 | Scenario | A (354 per arm) | B (231 per arm) | Evidence-based (400 per arm) | C (795 per arm) |
 |---|---|---|---|---|
-| Tool defaults | 65% | 55% | 69% | 75% |
-| Discontinuation doubled (20%/24%) | 55% | 43% | 58% | 68% |
-| SD 1.3 instead of 1.1 | 61% | 50% | 64% | 72% |
-| No effect kept after stopping | 61% | 50% | 64% | 71% |
-| Prior mean 0.1 less favourable | 54% | 44% | 55% | 64% |
+| Tool defaults | 66% | 60% | 69% | 75% |
+| Discontinuation doubled (20%/24%) | 56% | 48% | 58% | 68% |
+| SD 1.3 instead of 1.1 | 62% | 55% | 64% | 72% |
+| No effect kept after stopping | 62% | 54% | 64% | 71% |
+| Prior mean 0.1 less favourable | 55% | 47% | 56% | 64% |
 
 Probability of success under the treatment-regimen estimand. The ordering of designs, and the gap between B's claimed 90% and its real chance, persist across scenarios.
 
 ## Limitations
 
-- Prior without SURPASS-5: probability of success at 400 per arm would be 83% (treatment-regimen) instead of 69%.
+- Prior without SURPASS-5: probability of success at 400 per arm would be 84% (treatment-regimen) instead of 69%.
 - 8 trials; heterogeneity and transitivity (background therapy, duration) limit the prior, as the SURPASS-5 misses show.
 - The design model's discontinuation, rescue and retention parameters are assumptions (shown above and varied in the robustness table).
 - Both conventional and workflow designs are scored with the same simulation model; the robustness table guards against tuning to that model.

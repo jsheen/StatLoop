@@ -19,19 +19,23 @@ est_efficacy <- function(y, ok) {
   c(mean(y[ok]), var(y[ok]) / n)
 }
 
+# Strata with few patients (rescue is a few per cent) are common, so the within-stratum
+# variance is pooled across strata: one rescued patient still gives a stratum mean.
 est_regimen <- function(y, status, observed) {
-  n <- length(y); m <- 0; v <- 0; parts <- list()
+  n <- length(y); m <- 0; parts <- list(); ss <- 0; df <- 0
   for (s in c("on", "rescued", "disc")) {
     pi_s <- mean(status == s)
     if (pi_s == 0) next
     idx <- status == s & observed
-    if (sum(idx) < 2) return(c(NA, NA))
+    if (!any(idx)) return(c(NA, NA))
     ys <- y[idx]
-    parts[[s]] <- c(pi_s, mean(ys))
+    parts[[s]] <- c(pi_s, mean(ys), length(ys))
     m <- m + pi_s * mean(ys)
-    v <- v + pi_s^2 * var(ys) / sum(idx)
+    ss <- ss + sum((ys - mean(ys))^2); df <- df + length(ys) - 1
   }
-  v <- v + sum(vapply(parts, function(p) p[1] * (p[2] - m)^2, 0)) / n
+  if (df < 1) return(c(NA, NA))
+  s2 <- ss / df
+  v <- sum(vapply(parts, function(p) p[1]^2 * s2 / p[3] + p[1] * (p[2] - m)^2 / n, 0))
   c(m, v)
 }
 
@@ -178,4 +182,64 @@ design_assurance <- function(n_per_arm, margin = 0.3, alpha = 0.025, true_effect
     n_sim = n_sim, seed = seed,
     label = "ESTIMATED"
   )
+}
+
+#' Closed-form assurance for the HbA1c superiority test of `design_assurance`'s model.
+#' The estimate is treated as normal with a known SE, and the prior on the efficacy effect is
+#' a normal mixture. Then the estimate of component k is marginally N(m_k, s_k^2 + SE^2), and
+#'   assurance(n) = sum_k w_k Phi((-z SE(n) - m_k) / sqrt(s_k^2 + SE(n)^2)).
+#' The treatment-regimen effect is linear in the efficacy effect (tr0 + slope * delta), so it
+#' maps the prior onto that estimand. SE(n) = c / sqrt(n): c comes from the analysed numbers
+#' (efficacy: on-treatment, non-rescued patients) or from the stratified variance of the
+#' treatment-regimen estimator, with its between-stratum term evaluated at the prior mean.
+#' Returns the curve, its ceiling (n -> infinity) and a lower bound on n for each target.
+#' Success under hierarchy (hba1c_ni, hba1c_sup) is the superiority test, because a margin
+#' above 0 makes superiority imply non-inferiority.
+assurance_closed <- function(n_per_arm, prior_mean, prior_sd, prior_weight = 1, vague_mean = 0, vague_sd = 1,
+                             alpha = 0.025, estimand = c("treatment_regimen", "efficacy"),
+                             targets = c(0.6, 0.7, 0.8), ...) {
+  estimand <- match.arg(estimand)
+  check_num(prior_sd, "prior_sd", 0); check_num(prior_weight, "prior_weight", 0, 1); check_prob(alpha, "alpha")
+  P <- design_params(list(...))
+  z <- qnorm(1 - alpha); s <- P$sd_hba1c; mu0 <- P$hba1c_control
+  m <- function(a, mu) arm_means(mu, P$p_disc[a], P$p_rescue[a], P$retain, P$rescue_hba1c)
+  if (estimand == "efficacy") {
+    tr0 <- 0; slope <- 1
+    c2 <- s^2 * sum(1 / ((1 - P$p_disc) * (1 - P$p_rescue)))
+  } else {
+    tr0 <- m(2, mu0) - m(1, mu0); slope <- m(2, mu0 + 1) - m(1, mu0) - tr0
+    arm_var <- function(a, mu) {                     # n * Var of one arm's stratified mean
+      pd <- P$p_disc[a]; pr <- (1 - pd) * P$p_rescue[a]; po <- 1 - pd - pr
+      pis <- c(po, pr, pd); obs <- c(1, 1, 1 - P$p_missing_given_disc)
+      ms <- c(mu, mu + P$rescue_hba1c, P$retain * mu); mbar <- sum(pis * ms)
+      sum(pis[pis > 0] * s^2 / obs[pis > 0]) + sum(pis * (ms - mbar)^2)
+    }
+    c2 <- arm_var(1, mu0) + arm_var(2, mu0 + prior_mean)
+  }
+  comps <- data.frame(w = c(prior_weight, 1 - prior_weight), m = tr0 + slope * c(prior_mean, vague_mean),
+                      s = abs(slope) * c(prior_sd, vague_sd))
+  comps <- comps[comps$w > 0, ]
+  A <- function(n) { se <- sqrt(c2 / n); sum(comps$w * pnorm((-z * se - comps$m) / sqrt(comps$s^2 + se^2))) }
+  ceiling <- sum(comps$w * ifelse(comps$s > 0, pnorm(-comps$m / pmax(comps$s, 1e-12)), as.numeric(comps$m < 0)))
+  # Lower bound on n. Prior spread only lowers assurance when it is above 1/2, and a vague
+  # component centred at or above 0 contributes at most 1/2, so reaching target t needs the
+  # informative component's point power to reach t' = (t - (1 - w) / 2) / w at least.
+  inf <- comps[1, ]
+  n_bound <- vapply(targets, function(t) {
+    tp <- (t - (1 - prior_weight) / 2) / prior_weight
+    if (t >= ceiling) return(Inf)
+    if (prior_weight < 1 && vague_mean < 0) return(NA_real_)
+    if (tp >= 1 || inf$m >= 0) return(Inf)
+    c2 * ((z + qnorm(tp)) / inf$m)^2
+  }, 0)
+  n_needed <- vapply(targets, function(t) {
+    if (t >= ceiling) return(Inf)
+    f <- function(n) A(n) - t
+    if (f(1e7) < 0) return(Inf)
+    uniroot(f, c(2, 1e7), tol = 1e-6)$root
+  }, 0)
+  list(estimand = estimand, assurance = vapply(n_per_arm, A, 0), n_per_arm = n_per_arm,
+       ceiling = ceiling, targets = targets, n_needed = n_needed, n_lower_bound = n_bound,
+       effect_on_analysis_scale = list(intercept = tr0, slope = slope), se_constant = sqrt(c2),
+       method = "closed form (normal estimate with known SE, normal-mixture prior)", label = "APPROXIMATE")
 }

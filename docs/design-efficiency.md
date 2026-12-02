@@ -10,12 +10,12 @@ non-inferiority and then superiority, under the treatment-regimen estimand. Gene
 
 | Design | n per arm | Claimed | Probability of success |
 |---|---|---|---|
-| A. Sized for non-inferiority | 354 | 90% power (NI) | 65% |
-| B. Sized for superiority at the prior's point estimate | 231 | 90% power | **55%** |
+| A. Sized for non-inferiority | 354 | 90% power (NI) | 66% |
+| B. Sized for superiority at the prior's point estimate | 231 | 90% power | **60%** |
 | Evidence-based (90% of the achievable plateau) | 400 | — | 69% |
 | C. Sized for superiority at a conservative −0.2 | 795 | 90% power | 75% |
 
-- **B's claimed 90% is really 55%.** Sizing on a point guess ignores the uncertainty in the
+- **B's claimed 90% is really 60%.** Sizing on a point guess ignores the uncertainty in the
   effect and the dilution from discontinuation and rescue.
 - **Against C, the evidence-based design uses 50% fewer patients** for 6 points less probability
   of success.
@@ -28,3 +28,45 @@ non-inferiority and then superiority, under the treatment-regimen estimand. Gene
 
 Phase 3 informative priors do not shrink the confirmatory sample size here: the efficiency
 comes from choosing n on probability of success instead of a single guessed effect.
+
+## Upstream to downstream: what moves the probability of success
+
+For the HbA1c test, assurance has a closed form (`assurance_closed` in `stats/R/design.R`).
+Under a normal-mixture prior and a normal estimate with standard error SE(n),
+
+  assurance(n) = Σₖ wₖ · Φ( (−z·SE(n) − mₖ) / √(sₖ² + SE(n)²) )
+
+where the treatment-regimen effect is a linear map of the efficacy effect (dilution from
+discontinuation and rescue). Four curves at 120 sample sizes each take 0.04 s; the six simulated
+checks take 15 s. It agrees with the simulation to within about 2 points, the closed form being
+slightly lower ([details](../benchmark/results/propagation.md)).
+
+![Assurance curves](../benchmark/results/propagation_curves.png)
+
+- **Each prior has a ceiling.** As n grows, assurance approaches the prior probability that the
+  effect is below zero: 85% with the full NMA prior, 90% without SURPASS-5, 49% with a vague
+  prior. No sample size gets past it; only better evidence raises it.
+- **A point guess hides this.** Without uncertainty the curve reaches 94% at 400 per arm; the
+  full prior gives 67%.
+- **A quick lower bound** on n comes from the informative component's point power (228 per arm
+  for 70%, against the exact 522). It is valid but loose; the ceiling is the more useful check,
+  because it says at once whether a target is reachable.
+
+![Sensitivity of n](../benchmark/results/propagation_tornado.png)
+
+n per arm for 70% probability of success (baseline 522) when one input moves:
+
+- **New-arm discontinuation** matters most. At 24% the ceiling falls to 68%, so 70% is
+  unreachable at any n; at 6% the trial needs 213 per arm.
+- **The prior** comes next: its mean (211 to 2,185 per arm), the weight on the NMA (324 to 1,711)
+  and its SD (374 to 1,062).
+- **The SD of HbA1c change** and the **effect kept after stopping** move n least.
+
+**Bug found by the closed form.** The first comparison disagreed by 12 points at 150 per arm. The
+cause was the treatment-regimen estimator: it needed two observed patients per stratum to compute
+a variance, and the rescued stratum often has only one, so up to 25% of small trials counted as
+failures. The within-stratum variance is now pooled. Design B's probability of success moved from
+55% to 60%, and design A's from 65% to 66%; other results changed by at most 1 point.
+
+`cd stats && Rscript ../benchmark/quantitative/propagation.R` (about 20 s) writes the report and
+both figures.

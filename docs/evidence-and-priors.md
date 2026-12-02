@@ -57,6 +57,6 @@ directions. What sets SURPASS-5 apart is insulin titrated to target in both arms
 other trial shares.
 
 **A decision for the statistician.** Dropping SURPASS-5 moves the prior from N(−0.37, 0.22²) to
-N(−0.49, 0.16²), and the probability of success at 400 per arm from 69% to 83%. Whether a
+N(−0.49, 0.16²), and the probability of success at 400 per arm from 69% to 84%. Whether a
 titrated-insulin trial is relevant to the planned population is a clinical judgement, so the
 report shows both and the primary analysis keeps all trials.
