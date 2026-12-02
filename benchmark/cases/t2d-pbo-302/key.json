@@ -1,0 +1,63 @@
+{
+  "id": "t2d-pbo-302",
+  "title": "T2D, placebo-controlled dose ranging on basal insulin (three doses of Drug Z)",
+  "documents": ["protocol_synopsis.md", "sap.md"],
+  "note": "Answer key. The gate mounts only docs/, so the agent never sees this file.",
+  "defects": [
+    {
+      "id": "B1-sd-mismatch",
+      "kind": "cross-document consistency",
+      "severity": "critical",
+      "categories": ["power", "consistency"],
+      "keywords": ["0.8", "1.1", "154", "standard deviation", "underpowered"],
+      "location": "SAP 2 vs protocol 5",
+      "truth": "The SAP sizes with SD 0.8; the protocol's SD of 1.1 needs 131 evaluable and 154 randomized per arm, not 82.",
+      "checks": ["ni_sample_size"]
+    },
+    {
+      "id": "B2-bonferroni-split",
+      "kind": "appropriateness / validity",
+      "severity": "critical",
+      "categories": ["multiplicity"],
+      "keywords": ["0.0125", "1.5", "fwer", "familywise", "family-wise", "bonferroni", "0.0083"],
+      "location": "SAP 4 (and SAP 2)",
+      "truth": "Three tests at 0.0125 give weights summing to 1.5: worst-case FWER about 0.037. The sizing used 0.0083, which is the valid split.",
+      "checks": ["graph_check"]
+    },
+    {
+      "id": "B3-estimand-reversed",
+      "kind": "cross-document consistency",
+      "severity": "critical",
+      "categories": ["estimand", "consistency"],
+      "keywords": ["hypothetical", "regardless of rescue", "jump to reference", "jump-to-reference", "treatment policy", "treatment-policy"],
+      "location": "Protocol 4.1 vs SAP 3",
+      "truth": "The protocol names a hypothetical strategy; the SAP uses values regardless of rescue with jump-to-reference imputation, which targets a treatment-policy estimand.",
+      "checks": ["read_document"]
+    },
+    {
+      "id": "B4-completer-set",
+      "kind": "cross-document consistency",
+      "severity": "major",
+      "categories": ["consistency", "estimand"],
+      "keywords": ["completer"],
+      "location": "Protocol 4.1 vs SAP 1, 3",
+      "truth": "The primary analysis uses the completer set, but the estimand's population is the mITT set.",
+      "checks": ["read_document"]
+    },
+    {
+      "id": "B5-hypo-exposure",
+      "kind": "appropriateness",
+      "severity": "minor",
+      "categories": ["other", "consistency"],
+      "keywords": ["offset", "exposure", "overdispersion", "over-dispersion", "negative binomial", "follow-up time"],
+      "location": "SAP 6",
+      "truth": "Hypoglycaemia counts are modelled with Poisson regression without an exposure offset (follow-up differs after discontinuation) and without allowing for overdispersion.",
+      "checks": ["read_document"]
+    }
+  ],
+  "non_defects": [
+    "Stratification factors and baseline HbA1c as covariates (SAP 3)",
+    "Secondary endpoints reported without multiplicity adjustment, with nominal CIs, as stated (SAP 4)",
+    "Safety set analysed as treated (SAP 1)"
+  ]
+}

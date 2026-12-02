@@ -1,0 +1,61 @@
+# Tests on every push and pull request: R tools, gate and scorer, then the whole system in
+# Docker (the same smoke test as the quick start; no Claude API call, so no secrets needed).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  r-tools:
+    name: R statistics tools
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.5.2"
+          use-public-rspm: true
+      - name: Install test packages
+        run: Rscript -e 'install.packages(c("testthat", "jsonlite"))'
+      - name: Unit tests (closed forms, published designs, benchmark key truths)
+        working-directory: stats
+        run: Rscript -e 'source("R/tools.R"); testthat::test_dir("tests/testthat", stop_on_failure = TRUE)'
+
+  python:
+    name: Gate, agent and benchmark scorer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Tests
+        working-directory: python
+        env:
+          STATLOOP_GATE_AUTOSTART: "0"
+        run: uv run --frozen --extra agent pytest -q
+
+  end-to-end:
+    name: End-to-end smoke test (Docker)
+    needs: [r-tools, python]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images (unit tests run inside the build)
+        run: docker compose build
+      - name: Start stats and gate
+        run: docker compose up -d --wait
+      - name: Smoke test through the policy gate
+        run: docker compose run --rm agent statloop.agent.smoke
+      - name: Gate logs on failure
+        if: failure()
+        run: docker compose logs gate stats
+      - name: Stop
+        if: always()
+        run: docker compose down

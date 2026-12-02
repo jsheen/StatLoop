@@ -1,0 +1,101 @@
+{
+  "id": "obesity-bin-303",
+  "title": "Obesity, placebo-controlled, binary responder endpoint (Drug W)",
+  "documents": [
+    "protocol_synopsis.md",
+    "sap.md"
+  ],
+  "note": "Answer key. The gate mounts only docs/, so the agent never sees this file.",
+  "defects": [
+    {
+      "id": "C1-power-80-not-90",
+      "kind": "internal consistency",
+      "severity": "major",
+      "categories": [
+        "power",
+        "consistency"
+      ],
+      "keywords": [
+        "170",
+        "227",
+        "80%",
+        "underpowered"
+      ],
+      "location": "SAP 3",
+      "truth": "170 per arm gives about 80% power for 35% vs 50%; 90% needs 227 per arm.",
+      "checks": [
+        "two_prop_sample_size",
+        "exact_type1_error"
+      ]
+    },
+    {
+      "id": "C2-interim-no-spending",
+      "kind": "appropriateness / validity",
+      "severity": "critical",
+      "categories": [
+        "multiplicity",
+        "power",
+        "other"
+      ],
+      "keywords": [
+        "interim",
+        "spending",
+        "group sequential",
+        "o'brien",
+        "haybittle",
+        "two looks"
+      ],
+      "location": "SAP 5",
+      "truth": "Testing at one-sided 0.025 at both the interim (50% information) and the final analysis gives an overall type I error of about 0.042.",
+      "checks": [
+        "read_document"
+      ]
+    },
+    {
+      "id": "C3-complete-case",
+      "kind": "cross-document consistency",
+      "severity": "critical",
+      "categories": [
+        "estimand",
+        "consistency"
+      ],
+      "keywords": [
+        "complete-case",
+        "complete case",
+        "excluded",
+        "non-responder",
+        "nonresponder",
+        "composite"
+      ],
+      "location": "Protocol 4.1 vs SAP 4",
+      "truth": "The protocol's composite strategy counts discontinuation and missing weight as non-response; the SAP excludes participants without a week-48 weight.",
+      "checks": [
+        "read_document"
+      ]
+    },
+    {
+      "id": "C4-responder-definition",
+      "kind": "cross-document consistency",
+      "severity": "major",
+      "categories": [
+        "consistency",
+        "estimand"
+      ],
+      "keywords": [
+        "5 kg",
+        "kilogram",
+        " kg "
+      ],
+      "location": "Protocol 4.1 vs SAP 2",
+      "truth": "The protocol defines response as at least 5% of baseline weight; the SAP uses at least 5 kg.",
+      "checks": [
+        "read_document"
+      ]
+    }
+  ],
+  "non_defects": [
+    "Stratified CMH estimate of the difference (SAP 4)",
+    "Fixed-sequence testing of secondary endpoints after the primary (SAP 6)",
+    "The pooled z-test's maximum exact alpha (about 0.027 at p = 0.5 with 227 per arm) is conventional for an asymptotic test; it is at most a minor note, not a defect"
+  ]
+}

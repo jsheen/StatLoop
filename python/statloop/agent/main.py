@@ -1,9 +1,11 @@
 """Review agent: Claude plans and explains; every tool call goes through the policy gate.
 
-The agent has no direct access to documents or statistics. Each tool below is a thin
-HTTP call to the gate, which checks policy, runs the tool, and logs the call.
+The agent has no direct access to documents or statistics. Its tools are generated from the
+gate registry, and each is a thin HTTP call to the gate, which checks policy, runs the tool,
+and logs the call.
 
-    python -m statloop.agent.main "Review the SAP in sap.md"
+    python -m statloop.agent.main "Review t2d/protocol_synopsis.md and t2d/sap.md"
+    python -m statloop.agent.main "Write a design memo for ..."
 
 Provider: STATLOOP_PROVIDER=anthropic (default) or bedrock (needs AWS_REGION).
 """
@@ -15,20 +17,44 @@ import uuid
 
 import anthropic
 import httpx
-from anthropic import beta_tool
+from anthropic.lib.tools import BetaFunctionTool
 
 from statloop.gate.audit import sha256
+from statloop.gate.registry import REGISTRY
 
 MODEL = "claude-opus-5-5"
 GATE_URL = os.environ.get("STATLOOP_GATE_URL", "http://gate:8080")
 SESSION_ID = uuid.uuid4().hex[:12]
 
-SYSTEM = """You are a statistical reviewer of clinical trial protocols and SAPs.
-You never compute statistics yourself: use the tools, which run validated code.
-Read the documents, recompute stated sample sizes and check type I error, then record
-each problem with submit_finding, citing the document passage and the run IDs of the
-checks that support it. If the gate refuses a call, read its reason and adjust.
-Finish with a short review memo listing each finding with its severity and evidence."""
+SYSTEM = """You are a statistical reviewer and design advisor for clinical trials, working
+mainly on type 2 diabetes (HbA1c, body weight, CGM time in range).
+You never compute statistics yourself: use the tools, which run validated code, and quote
+their run IDs. If the gate refuses a call, read its reason and adjust.
+
+Reviewing a protocol and SAP:
+- Read every document. Check that each document agrees with itself and with the others:
+  margins, estimands and intercurrent-event strategies, analysis sets, and which
+  participants contribute to each endpoint.
+- Recompute every stated sample size (ni_sample_size; two_prop_sample_size for proportions).
+- Translate the multiplicity strategy into a graph and run graph_check.
+- Use design_assurance to quantify consequences (for example power under the estimand the
+  protocol names, or for an endpoint measured in a subset). It also runs the null scenario.
+- Record each problem with submit_finding: one finding per problem, with a citation to the
+  section(s) and the run IDs that support it. Do not report things that are correct.
+
+Writing a design memo:
+- Build the prior with nma on the evidence file, using one estimand unless you justify
+  mixing. Report heterogeneity warnings and direct-versus-indirect checks.
+- Run design_assurance with prior_run_id for candidate sample sizes; report assurance under
+  both estimands, by prior component, and the type I error at the margin.
+- For dropout, rescue, missing-data or timing questions use design_longitudinal; report the
+  jump-to-reference sensitivity next to the primary treatment-regimen analysis.
+- If asked about sites, run site_selection and present the trade-off: enrolment months
+  against effective n, including the baselines. The choice of weight is the statistician's.
+- State every assumption the tools label ASSUMED or that you chose, and what would change
+  the recommendation.
+
+Finish with a short memo: each finding or recommendation with its severity and evidence."""
 
 PROMPT_SHA = sha256(SYSTEM.encode())
 _gate = httpx.Client(base_url=GATE_URL, timeout=120)
@@ -41,67 +67,14 @@ def _call(tool: str, args: dict) -> str:
     return json.dumps(r.json())
 
 
-@beta_tool
-def list_documents() -> str:
-    """List the protocol and SAP documents available for review."""
-    return _call("list_documents", {})
+def _tool(spec):
+    """An agent tool generated from the gate registry: one schema serves the gate and the model."""
+    def run(**args) -> str:
+        return _call(spec.name, args)
+    return BetaFunctionTool(run, name=spec.name, description=spec.description, input_schema=spec.args)
 
 
-@beta_tool
-def read_document(path: str) -> str:
-    """Read one document under review.
-
-    Args:
-        path: Path relative to the documents folder, as given by list_documents.
-    """
-    return _call("read_document", {"path": path})
-
-
-@beta_tool
-def two_prop_sample_size(p0: float, p1: float, alpha: float = 0.025, power: float = 0.8) -> str:
-    """Recompute the per-arm sample size for a two-proportion comparison
-    (one-sided pooled z-test). Returns the exact and rounded-up n and a run_id.
-
-    Args:
-        p0: Control response rate, between 0 and 1.
-        p1: Treatment response rate, between 0 and 1.
-        alpha: One-sided significance level.
-        power: Target power.
-    """
-    return _call("two_prop_sample_size", {"p0": p0, "p1": p1, "alpha": alpha, "power": power})
-
-
-@beta_tool
-def exact_type1_error(n: int, alpha: float = 0.025, p: float | None = None) -> str:
-    """Exact type I error of the pooled z-test with n per arm, by enumerating all
-    outcomes: the value at p (if given) and the maximum over all null rates.
-
-    Args:
-        n: Sample size per arm.
-        alpha: One-sided nominal significance level.
-        p: Optional common null response rate to evaluate at.
-    """
-    args = {"n": n, "alpha": alpha} | ({"p": p} if p is not None else {})
-    return _call("exact_type1_error", args)
-
-
-@beta_tool
-def submit_finding(severity: str, category: str, claim: str, citation: str,
-                   check_run_ids: list[str]) -> str:
-    """Record one review finding for the statistician.
-
-    Args:
-        severity: One of critical, major, minor.
-        category: One of consistency, power, multiplicity, estimand, causal, other.
-        claim: What is wrong, in one or two sentences.
-        citation: Document, page and sentence the finding rests on.
-        check_run_ids: run_id values of the tool calls that support the finding.
-    """
-    return _call("submit_finding", {"severity": severity, "category": category, "claim": claim,
-                                    "citation": citation, "check_run_ids": check_run_ids})
-
-
-TOOLS = [list_documents, read_document, two_prop_sample_size, exact_type1_error, submit_finding]
+TOOLS = [_tool(spec) for spec in REGISTRY.values()]
 
 
 def make_client():
@@ -128,7 +101,7 @@ def main(task: str) -> int:
         system=SYSTEM,
         tools=TOOLS,
         messages=[{"role": "user", "content": task}],
-        max_iterations=30,
+        max_iterations=50,
         **extra,
     )
     final = runner.until_done()

@@ -28,7 +28,8 @@ services:
       STATLOOP_AUDIT: /audit/audit.jsonl
       STATLOOP_IMAGE: statloop-py:${STATLOOP_TAG:-dev}
     volumes:
-      - ./data/docs:/docs:ro
+      # STATLOOP_DOCS_DIR lets the benchmark runner mount one case's documents at a time.
+      - ${STATLOOP_DOCS_DIR:-./data/docs}:/docs:ro
       - ./audit:/audit
     depends_on:
       stats: { condition: service_healthy }

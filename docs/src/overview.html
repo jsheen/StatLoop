@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;height:1100px;background:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1d1f24;padding:44px 56px}
+h1{font-size:34px;font-weight:700;letter-spacing:-0.3px}
+.sub{font-size:19px;color:#5b5f6a;margin-top:6px}
+h2{font-size:15px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#6b6f7a;margin:34px 0 14px}
+.phases{display:flex;gap:8px;align-items:stretch}
+.ph{flex:1;border:1.5px solid #d5d8de;border-radius:10px;padding:14px 12px;text-align:center;font-size:17px;color:#6b6f7a;background:#f7f8fa}
+.ph b{display:block;font-size:19px;color:#3d414b;margin-bottom:3px}
+.ph.on{flex:2.1;border:2.5px solid #2f5bd3;background:#eef3ff;color:#1d1f24}
+.ph.on b{color:#2f5bd3}
+.cards{display:flex;gap:16px}
+.card{flex:1;border:1.5px solid #d5d8de;border-radius:12px;padding:16px 18px}
+.n{display:inline-block;width:28px;height:28px;border-radius:50%;background:#2f5bd3;color:#fff;font-weight:700;font-size:16px;text-align:center;line-height:28px;margin-right:8px}
+.card .t{font-size:20px;font-weight:700;display:flex;align-items:center}
+.card p{font-size:16px;line-height:1.4;color:#3d414b;margin-top:8px}
+.strip{margin-top:14px;background:#1d1f24;color:#fff;border-radius:10px;padding:13px 20px;font-size:17px;display:flex;justify-content:space-between}
+.strip span b{color:#a9c1ff}
+.checks{display:flex;gap:16px}
+.ck{flex:1;border-radius:12px;padding:16px 18px;border:1.5px solid #d5d8de}
+.ck .t{font-size:18px;font-weight:700}
+.ck p{font-size:15.5px;line-height:1.4;color:#3d414b;margin-top:7px}
+.badge{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.6px;border-radius:6px;padding:3px 9px;margin-bottom:8px}
+.done{background:#e3f4e8;color:#1c6b37}
+.pend{background:#fff1d6;color:#8a5a00}
+.plan{background:#eceef1;color:#4b4f59}
+.ck.plan-box{border-style:dashed}
+.loop{display:flex;align-items:stretch;gap:0;margin-top:14px}
+.step{flex:1;border-radius:10px;padding:12px 14px;background:#1d1f24;color:#fff;font-size:15.5px;line-height:1.35}
+.step b{display:block;font-size:17px;color:#a9c1ff;margin-bottom:2px}
+.step.human{background:#fff4e0;color:#3d2a00;border:2.5px solid #d98a00}
+.step.human b{color:#9a5b00}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.8px;background:#d98a00;color:#fff;border-radius:4px;padding:1px 6px;margin-bottom:4px}
+.arrow{width:30px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#6b6f7a}
+.checks{flex-wrap:wrap}
+.ck{flex:1 1 30%}
+</style></head><body>
+<h1>Stat in the Loop: AI-assisted Phase 3 design and SAP review</h1>
+<div class="sub">Worked use case: a new incretin vs semaglutide 1 mg in type 2 diabetes (HbA1c, body weight, CGM time in range)</div>
+
+<h2>Where it is used</h2>
+<div class="phases">
+  <div class="ph"><b>Preclinical</b>Lab and animal</div>
+  <div class="ph"><b>Phase 1</b>Safety, dose</div>
+  <div class="ph"><b>Phase 2</b>Dose finding</div>
+  <div class="ph on"><b>End of Phase 2 → Phase 3 design</b>Choose the design, write and review the protocol and SAP</div>
+  <div class="ph"><b>Phase 3</b>Confirmatory trial</div>
+  <div class="ph"><b>NDA / BLA</b>FDA review</div>
+</div>
+
+<h2>What it does</h2>
+<div class="cards">
+  <div class="card"><div class="t"><span class="n">1</span>Review</div>
+    <p>Checks the protocol and SAP: sample size, estimands, multiplicity, consistency across documents.</p></div>
+  <div class="card"><div class="t"><span class="n">2</span>Priors</div>
+    <p>Bayesian network meta-analysis of 9 published SUSTAIN and SURPASS trials, every number and estimand checked against its source.</p></div>
+  <div class="card"><div class="t"><span class="n">3</span>Design</div>
+    <p>Simulates non-inferiority-then-superiority designs; assurance under both ICH E9(R1) estimands.</p></div>
+  <div class="card"><div class="t"><span class="n">4</span>CGM</div>
+    <p>Time in range as a key secondary endpoint, including the power lost to a CGM substudy.</p></div>
+</div>
+<div class="loop">
+  <div class="step human"><span class="tag">HUMAN</span><b>Statistician frames it</b>Sets the question, which evidence counts, the estimand and the prior weight</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>Claude</b>Reads the documents, plans the checks, explains the results</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>Policy gate</b>Checks every call against 7 rules; logs it to the audit trail</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>Validated R</b>Computes every number; tested against known answers</div>
+  <div class="arrow">→</div>
+  <div class="step human"><span class="tag">HUMAN</span><b>Statistician decides</b>Checks each finding against its citation and run, accepts or rejects, signs off</div>
+</div>
+
+<h2>How it is checked</h2>
+<div class="checks">
+  <div class="ck"><span class="badge done">DONE</span><div class="t">Statistics tools</div>
+    <p>102 automated tests against closed forms and published designs, set to run in CI on every push. Example: SURPASS-2 sizing reproduced (464 per arm vs 468 stated).</p></div>
+  <div class="ck"><span class="badge done">DONE</span><div class="t">Whole system</div>
+    <p>14 of 14 end-to-end checks through the gate, including refused calls: mixed estimands, priors without a source.</p></div>
+  <div class="ck"><span class="badge done">DONE</span><div class="t">Prior predicts unseen trials</div>
+    <p>Leave-one-trial-out over 8 trials: log score −0.59 vs −1.93 for a vague prior; 89% of 95% intervals cover (misses flag insulin-background trials).</p></div>
+  <div class="ck"><span class="badge done">DONE</span><div class="t">Design efficiency</div>
+    <p>Point-guess design claims 90% power, real chance 55%. Evidence-based 400 per arm vs conservative 795: 50% fewer patients for 6 points less success.</p></div>
+  <div class="ck"><span class="badge pend">READY, NOT YET RUN</span><div class="t">Agent accuracy</div>
+    <p>Seeded-defect benchmark: 3 document sets with 14 hidden defects, plus 1 clean set to catch false alarms. Scored as defects found and false positives.</p></div>
+  <div class="ck plan-box"><span class="badge plan">PLANNED</span><div class="t">Productivity</div>
+    <p>Not measured yet. Plan: reviewer time and defects caught, with and without the tool.</p></div>
+</div>
+</body></html>
