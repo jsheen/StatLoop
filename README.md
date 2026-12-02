@@ -45,6 +45,7 @@ The Docker networks enforce the isolation, so it holds even if the agent's code 
 3. **Documents confined.** Reads cannot leave `data/docs`, which is also mounted read-only.
 4. **Findings need evidence.** A finding needs a citation and the run IDs of successful checks from the same session.
 5. **Null scenario first.** A power finding is refused until a type I error check has run.
+# Statistician in the loop. An agentic workflow for clinical trial innovation.
 
 Every call is logged: run ID, session, tool, argument hash, decision, result hash, image tag, model,
 and prompt hash. Document text never goes in the log.
@@ -92,3 +93,4 @@ with 163 per arm. The maximum α over all null rates is 0.0262 at p = 0.5, above
 - Pharmaverse base image to match Roche's stack (`ghcr.io/pharmaverse/docker_pharmaverse`; amd64 only, several GB)
 
 Synthetic and public data only. Planned benefits are design goals, not demonstrated results.
+
