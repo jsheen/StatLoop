@@ -37,13 +37,9 @@ standard stratification factor in diabetes trials.
 
 ### Later
 
-- **Causal ML for heterogeneity** (causal forests, meta-learners) on simulated patient-level data,
-  to test whether a data-driven subgroup search would find the true modifier or a false one at
-  Phase 3 sample sizes.
-- **Enrichment designs**: assurance and sample size if enrolment is restricted to a high-response
-  subgroup, against the cost of a narrower label.
-- **Patient-level evidence**: individual-level data (for example via Vivli or YODA) would allow
-  effect-modifier estimates that 9 trial summaries cannot.
+Enrichment designs restricted to a high-response subgroup, and patient-level data (for example
+via Vivli or YODA) for effect-modifier estimates that trial summaries cannot give. Causal ML is
+under Future ML below.
 
 ## Drug interactions and background therapy
 
@@ -72,12 +68,8 @@ standard stratification factor in diabetes trials.
 - Add review-agent checks that the protocol addresses known interactions (concomitant-medication
   rules, contraception guidance, insulin dose adjustment at start).
 
-### Order
-
-1. Subgroup assurance with baseline HbA1c, in `design_longitudinal`, with a benchmark.
-2. Background therapy as a stratum, with hypoglycaemia as a safety outcome.
-3. Review-agent checks for interactions and concomitant medication.
-4. Causal ML and enrichment designs.
+**Order:** subgroup assurance with baseline HbA1c, then background therapy as a stratum, then
+review-agent checks for interactions.
 
 ## Future ML
 

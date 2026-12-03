@@ -8,7 +8,7 @@ Methods: Bayesian inference (network meta-analysis priors, assurance), decision 
 (probability of success, trade-offs between enrolment speed and representativeness), simulation
 of clinical biomarker endpoints (HbA1c, CGM time in range), public real-world data for site
 selection, and mechanistic PK/PD modelling. [GxP and HIPAA](docs/compliance.md): what it has and
-what it lacks.
+what it lacks. [Methods and notation](docs/methods.md): every model as an equation.
 
 ![Stat in the Loop overview: how it works, what it covers, and headline results](docs/statloop_overview.png)
 

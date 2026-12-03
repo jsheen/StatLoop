@@ -46,11 +46,6 @@ generative AI.
 | 2022 | **Protocol information extraction** | Used programmatic labelling (Snorkel Flow) to extract eligibility criteria and chronic-condition entities from protocol PDFs; 95–99% model accuracy, *vendor-reported* | [Snorkel case study](https://snorkel.ai/blog/genentech-clinical-trial-analytics-case-study/) |
 | 2024– | **gRED Research Agent** | An agent on Claude in Amazon Bedrock that searches literature and internal data for research questions, moving towards specialised sub-agents | [AWS case study](https://aws.amazon.com/solutions/case-studies/genentech-generativeai-case-study/) |
 
-**Common threads.** These projects treat statistics, data and AI together. They pair new data
-sources (EHR, sensors) with methods that regulators can audit (propensity matching, Bayesian
-borrowing, reliability studies). And they report limits: the external-control comparison that
-did not fully replicate, and digital endpoints that remain exploratory.
-
 ## Published agentic trial-design systems
 
 Little has been published on agents for **Phase 3 statistical design** specifically: most
@@ -104,15 +99,4 @@ StatLoop covers areas 1 ([site selection](site-selection.md)), 2 ([review agent]
   tool or ClinProt.ai.
 - **Not deployed.** The industry systems run inside company platforms; StatLoop is a prototype.
 
-## What to borrow
-
-- **A randomised user study** like PowerGPT's for the planned productivity measure: reviewers
-  with and without the tool, scored on defects found and time.
-- **TrialMind-style extraction** to build evidence files, which are now verified by hand, keeping
-  the human check on every number.
-- **Target trial emulation** (EmulatRx) as a second source for the prior where real-world data
-  exist, judged by the same leave-one-out test.
-- **Structured protocols** (Faro) match the roadmap item on protocol digitisation, so the review
-  agent could check fields instead of text.
-- **Operational simulation** (Novartis) is where the [site selection](site-selection.md) work
-  would grow: enrolment, site dropout and amendments in one model.
+Ideas worth borrowing from these systems are in [Future avenues](future-avenues.md).
