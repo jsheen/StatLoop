@@ -75,7 +75,7 @@ Stop with `docker compose down`. Images stay cached; `docker system prune` recla
 
 ## Roadmap
 
-For heterogeneous effects (subgroups) and drug interactions, see [Future avenues](docs/future-avenues.md).
+For heterogeneous effects (subgroups) and drug interactions, see [Future avenues](docs/future-avenues.md). For causal inference and AI more broadly (automated trial emulation, data fusion, sensitivity analysis, transportability), see [Causal inference avenues](docs/causal-inference-avenues.md).
 
 - Protocol digitization into a structured study definition, with a citation for every field
 - Cross-document QC with Z3
