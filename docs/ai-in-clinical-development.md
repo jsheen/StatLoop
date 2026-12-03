@@ -68,6 +68,17 @@ benchmarks rather than in use. Genentech's gRED agent and AstraZeneca's protocol
 | **TrialMind** | Academic | Evidence synthesis: search, screen and extract trial results for meta-analysis | LLM extraction; standard meta-analysis | Benchmark of 870 studies; user study: 44% time saved in screening, 63% in extraction ([npj Digit Med 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12331930/)) |
 | **ClinProt.ai** | PharmaSUG 2026 paper | Protocol, SAP and TFL-validation agents from a trial title | LLM drafting | Conference paper ([PharmaSUG](https://pharmasug.org/proceedings/2026/PO/PharmaSUG-2026-PO-395.pdf)) |
 
+## Why there is no head-to-head benchmark
+
+A direct benchmark against these systems is not possible at the moment. The industry systems
+(Novartis, AstraZeneca, Cytel, Faro) are proprietary, and none has published a benchmark dataset or
+results that could be reproduced. The academic systems do different tasks: ClinicalReTrial predicts
+trial outcomes and TrialMind extracts evidence. PowerGPT is public, but it covers only sample-size
+calculation, the simplest part of StatLoop. The feasible comparison is an ablation on StatLoop's own
+[seeded-defect benchmark](review-benchmark.md): plain Claude, Claude with the tools but no policy
+gate, and full StatLoop, scored on defects found and false alarms. That tests the claim that the gate
+and validated tools make the agent more reliable. It calls the Claude API and has not been run.
+
 ## How StatLoop differs
 
 StatLoop covers areas 1 ([site selection](site-selection.md)), 2 ([review agent](review-benchmark.md)) and 3 ([priors](evidence-and-priors.md), [design efficiency](design-efficiency.md), [longitudinal design](longitudinal.md)). Its design follows the FDA credibility framework: the LLM never computes anything that reaches a decision.
