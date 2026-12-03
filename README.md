@@ -1,5 +1,7 @@
 # StatLoop
 
+[![CI](https://github.com/jsheen/StatLoop/actions/workflows/ci.yml/badge.svg)](https://github.com/jsheen/StatLoop/actions/workflows/ci.yml)
+
 **Stat in the Loop**: an agentic workflow for AI-assisted statistical work on Phase 3 trial
 design. The LLM plans and explains, validated R code computes every number, a policy gate checks
 every action, and the statistician frames the question and signs off.
