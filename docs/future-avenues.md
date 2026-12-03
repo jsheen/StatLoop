@@ -3,7 +3,7 @@
 [← Back to README](../README.md)
 
 Nothing on this page is implemented unless it says so: heterogeneous effects, drug interactions,
-then causal inference and AI more broadly.
+future ML, then causal inference and AI more broadly.
 
 ## Heterogeneous effects
 
@@ -78,6 +78,26 @@ standard stratification factor in diabetes trials.
 2. Background therapy as a stratum, with hypoglycaemia as a safety outcome.
 3. Review-agent checks for interactions and concomitant medication.
 4. Causal ML and enrichment designs.
+
+## Future ML
+
+StatLoop has no machine learning yet. The site selection is optimisation over a hand-specified
+model, and the closest thing to ML is scoring the prior by out-of-sample prediction
+(leave-one-trial-out). These would add ML while keeping the rule that every number reaching a
+decision comes from validated, tested code:
+
+1. **Prognostic covariate adjustment.** Train a model on simulated SURPASS-like patients to predict
+   HbA1c under control, and use the prediction as a covariate to shrink the sample size, with type I
+   error checked. This is the idea behind the EMA-qualified PROCOVA ("digital twins") method, and
+   it fits directly into [design efficiency](design-efficiency.md).
+2. **Learned enrolment rates.** Fit site enrolment rates from ClinicalTrials.gov history instead of
+   the current assumed site model in [site selection](site-selection.md).
+3. **Causal ML for subgroups.** Causal forests or meta-learners on simulated patient data, testing
+   whether they find a true effect modifier, or a false one, at Phase 3 sample sizes (see
+   heterogeneous effects above).
+
+Option 1 is the most relevant: regulators already accept it, and it reuses the assurance and
+type I error machinery.
 
 ## Causal inference and AI more broadly
 
