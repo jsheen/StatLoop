@@ -1,6 +1,6 @@
 <html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:1600px;height:760px;background:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1d1f24;padding:48px 60px}
+body{width:1600px;height:910px;background:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1d1f24;padding:48px 60px}
 h1{font-size:40px;font-weight:700;letter-spacing:-0.4px}
 .sub{font-size:20px;color:#5b5f6a;margin-top:8px;line-height:1.4}
 h2{font-size:15px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#6b6f7a;margin:38px 0 14px}
@@ -18,9 +18,24 @@ h2{font-size:15px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
 .st .v{font-size:32px;font-weight:700;color:#2f5bd3;letter-spacing:-0.5px}
 .st p{font-size:16px;color:#3d414b;margin-top:4px;line-height:1.35}
 .foot{margin-top:18px;font-size:15px;color:#6b6f7a}
+.phases{display:flex;gap:8px;align-items:stretch}
+.ph{flex:1;border:1.5px solid #d5d8de;border-radius:10px;padding:12px 10px;text-align:center;font-size:16px;color:#6b6f7a;background:#f7f8fa}
+.ph b{display:block;font-size:18px;color:#3d414b;margin-bottom:2px}
+.ph.on{flex:2.1;border:2.5px solid #2f5bd3;background:#eef3ff;color:#1d1f24}
+.ph.on b{color:#2f5bd3}
 </style></head><body>
 <h1>Stat in the Loop</h1>
-<div class="sub">AI-assisted Phase 3 design and SAP review, for the end-of-Phase-2 decision.<br>Worked case: a new incretin vs semaglutide 1 mg in type 2 diabetes (HbA1c).</div>
+<div class="sub">AI-assisted Phase 3 design and SAP review.<br>Worked case: a new incretin vs semaglutide 1 mg in type 2 diabetes (HbA1c).</div>
+
+<h2>Where it is used</h2>
+<div class="phases">
+  <div class="ph"><b>Preclinical</b>Lab and animal</div>
+  <div class="ph"><b>Phase 1</b>Safety, dose</div>
+  <div class="ph"><b>Phase 2</b>Dose finding</div>
+  <div class="ph on"><b>End of Phase 2 → Phase 3 design</b>Choose the design, write and review the protocol and SAP</div>
+  <div class="ph"><b>Phase 3</b>Confirmatory trial</div>
+  <div class="ph"><b>NDA / BLA</b>FDA review</div>
+</div>
 
 <h2>How it works</h2>
 <div class="loop">

@@ -8,11 +8,11 @@ Methods: Bayesian inference (network meta-analysis priors, assurance), decision 
 (probability of success, trade-offs between enrolment speed and representativeness), simulation
 of clinical biomarker endpoints (HbA1c, CGM time in range), public real-world data for site
 selection, and mechanistic PK/PD modelling. [GxP and HIPAA](docs/compliance.md): what it has and
-what it lacks.
+what it lacks. [Methods and notation](docs/methods.md): every model as an equation.
 
 ![Stat in the Loop overview: how it works, what it covers, and headline results](docs/statloop_overview.png)
 
-<sub>Source: `docs/src/overview.html`. Re-render with headless Chrome at 1600×760, scale factor 2. Container layout: [architecture](docs/architecture.md).</sub>
+<sub>Source: `docs/src/overview.html`. Re-render with headless Chrome at 1600×910, scale factor 2. Container layout: [architecture](docs/architecture.md).</sub>
 
 The worked use case is the **end-of-Phase-2 decision for a type 2 diabetes drug**: a new
 incretin (a GLP-1-based drug, like semaglutide or tirzepatide) compared with semaglutide 1 mg.

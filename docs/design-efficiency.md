@@ -31,15 +31,13 @@ comes from choosing n on probability of success instead of a single guessed effe
 
 ## Upstream to downstream: what moves the probability of success
 
-For the HbA1c test, assurance has a closed form (`assurance_closed` in `stats/R/design.R`).
-Under a normal-mixture prior and a normal estimate with standard error SE(n),
+For the HbA1c test, assurance has a closed form (`assurance_closed`; equations in
+[methods](methods.md#2-design-assurance-and-its-closed-form-designr)):
 
-  assurance(n) = Σₖ wₖ · Φ( (−z·SE(n) − mₖ) / √(sₖ² + SE(n)²) )
+$$A(n) = \sum_k w_k \, \Phi\!\left( \frac{-z\,\mathrm{SE}(n) - m_k}{\sqrt{s_k^2 + \mathrm{SE}(n)^2}} \right)$$
 
-where the treatment-regimen effect is a linear map of the efficacy effect (dilution from
-discontinuation and rescue). Four curves at 120 sample sizes each take 0.04 s; the six simulated
-checks take 15 s. It agrees with the simulation to within about 2 points, the closed form being
-slightly lower ([details](../benchmark/results/propagation.md)).
+Four curves of 120 points take 0.04 s, against 15 s for six simulated points, and agree with the
+simulation to within about 2 points ([details](../benchmark/results/propagation.md)).
 
 ![Assurance curves](../benchmark/results/propagation_curves.png)
 
@@ -62,11 +60,10 @@ n per arm for 70% probability of success (baseline 522) when one input moves:
   and its SD (374 to 1,062).
 - **The SD of HbA1c change** and the **effect kept after stopping** move n least.
 
-**Bug found by the closed form.** The first comparison disagreed by 12 points at 150 per arm. The
-cause was the treatment-regimen estimator: it needed two observed patients per stratum to compute
-a variance, and the rescued stratum often has only one, so up to 25% of small trials counted as
-failures. The within-stratum variance is now pooled. Design B's probability of success moved from
-55% to 60%, and design A's from 65% to 66%; other results changed by at most 1 point.
+**Bug found by the closed form.** The first comparison disagreed by 12 points at 150 per arm: the
+treatment-regimen estimator needed two observed patients per stratum, and the rescued stratum
+often has one, so up to 25% of small trials counted as failures. The variance is now pooled;
+design B moved from 55% to 60% and design A from 65% to 66%.
 
 `cd stats && Rscript ../benchmark/quantitative/propagation.R` (about 20 s) writes the report and
 both figures.
