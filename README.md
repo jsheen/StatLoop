@@ -11,27 +11,20 @@ every action, and the statistician frames the question and signs off.
 The worked use case is the **end-of-Phase-2 decision for a type 2 diabetes drug**: a new
 incretin (a GLP-1-based drug, like semaglutide or tirzepatide) compared with semaglutide 1 mg.
 
-**A real counterpart.** Roche's enicepatide (CT-388), a once-weekly dual GLP-1/GIP agonist from
-the Carmot acquisition, is at this stage. In its Phase 2 trial in type 2 diabetes, HbA1c fell by
-2.65 percentage points at 48 weeks on the 24 mg dose, and by 4.13 points in patients starting
-above 8.5% ([Roche, September 2026](https://www.biospace.com/press-releases/ad-hoc-announcement-pursuant-to-art-53-lr-roche-announces-positive-phase-ii-results-for-dual-glp-1-gip-receptor-agonist-enicepatide-in-people-living-with-type-2-diabetes-and-overweight-or-obesity)).
-Phase 3 trials (Enith1 and Enith2) were announced for 2026. StatLoop's drug stays hypothetical: it
-uses only published SUSTAIN and SURPASS trials, with tirzepatide, also a dual GLP-1/GIP agonist,
-as the analogue for the prior. No Roche data are used.
+**A real counterpart.** Roche's enicepatide (CT-388), a dual GLP-1/GIP agonist, is at this stage:
+in Phase 2 in type 2 diabetes, HbA1c fell 2.65 points at 48 weeks on 24 mg
+([Roche, September 2026](https://www.biospace.com/press-releases/ad-hoc-announcement-pursuant-to-art-53-lr-roche-announces-positive-phase-ii-results-for-dual-glp-1-gip-receptor-agonist-enicepatide-in-people-living-with-type-2-diabetes-and-overweight-or-obesity)).
+StatLoop's drug stays hypothetical, with tirzepatide as the analogue for the prior; no Roche data
+are used.
 
-**What is measured.**
-- **HbA1c (primary endpoint).** Glycated haemoglobin: the percentage of haemoglobin with
-  glucose attached. Red blood cells live about three months, so HbA1c reflects average blood
-  glucose over the previous two to three months. It is the established surrogate biomarker for
-  glycaemic control and the standard primary endpoint for diabetes drug approval. Lower is
-  better: trials like SURPASS-2 start near 8.3% and reach about 6.4% after 40 weeks. The effect
-  is the difference in change from baseline between arms, in percentage points.
-- **Body weight (key secondary).** Change from baseline in kg; incretins lower weight as well as
-  glucose.
-- **CGM time in range (key secondary).** The percentage of time a continuous glucose monitor
-  reads 70–180 mg/dL. It captures day-to-day glucose swings that HbA1c averages out; consensus
-  targets are above 70%. Only patients wearing a monitor contribute, which matters when CGM is a
-  substudy.
+**Endpoints.**
+- **HbA1c (primary):** the share of haemoglobin with glucose attached, reflecting average glucose
+  over the previous two to three months; the standard primary endpoint for diabetes approval. The
+  effect is the between-arm difference in change from baseline, in percentage points (SURPASS-2
+  went from about 8.3% to 6.4% in 40 weeks).
+- **Body weight (key secondary):** change from baseline in kg.
+- **CGM time in range (key secondary):** percentage of time a continuous glucose monitor reads
+  70–180 mg/dL (target above 70%); only patients wearing a monitor contribute.
 
 ## What has been done
 
@@ -49,9 +42,9 @@ as the analogue for the prior. No Roche data are used.
 Everything above except the review agent runs without an LLM or API key, from a fixed seed.
 Productivity gains for statisticians have not been measured yet.
 
-For context, [AI and ML in clinical development](docs/ai-in-clinical-development.md) maps the
-emerging areas, the precedents at Genentech and Roche, and where StatLoop fits. [Agentic workflows compared](docs/agentic-workflows-comparison.md) sets
-StatLoop against published agentic trial-design systems, including where it is weaker.
+For context, [AI and ML in clinical development](docs/ai-in-clinical-development.md) covers the
+landscape, Genentech and Roche precedents, and how StatLoop compares with published agentic
+trial-design systems, including where it is weaker.
 
 ## Quick start
 
@@ -75,7 +68,8 @@ Stop with `docker compose down`. Images stay cached; `docker system prune` recla
 
 ## Roadmap
 
-For heterogeneous effects (subgroups) and drug interactions, see [Future avenues](docs/future-avenues.md). For causal inference and AI more broadly (automated trial emulation, data fusion, sensitivity analysis, transportability), see [Causal inference avenues](docs/causal-inference-avenues.md).
+[Future avenues](docs/future-avenues.md): subgroups, drug interactions, and causal inference
+with AI (automated trial emulation, data fusion, sensitivity analysis, transportability).
 
 - Protocol digitization into a structured study definition, with a citation for every field
 - Cross-document QC with Z3
