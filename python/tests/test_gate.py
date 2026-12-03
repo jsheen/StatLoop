@@ -194,3 +194,17 @@ def test_design_longitudinal_needs_a_logged_prior_and_counts_as_a_null_scenario(
     r = call(client, "design_longitudinal", {"n_per_arm": 300, "prior_run_id": nma["run_id"], "p_leave": 0.3})
     assert r["allowed"] and r["result"]["provenance"]["prior_mean"] == -0.58
     assert call(client, "design_longitudinal", {"n_per_arm": 300, "true_effect": -0.3, "p_leave": 2})["rule"] == "valid_args"
+
+
+def test_audit_chain_detects_tampering(tmp_path):
+    from statloop.gate.audit import AuditLog, verify
+    p = tmp_path / "audit.jsonl"
+    log = AuditLog(p, "img")
+    for i in range(3):
+        log.append({"run": i})
+    AuditLog(p, "img").append({"run": 3})  # a restarted gate continues the chain
+    assert verify(p) is None
+    lines = p.read_text().splitlines()
+    lines[1] = lines[1].replace('"run": 1', '"run": 9')
+    p.write_text("\n".join(lines) + "\n")
+    assert verify(p) == 3

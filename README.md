@@ -4,6 +4,12 @@
 design. The LLM plans and explains, validated R code computes every number, a policy gate checks
 every action, and the statistician frames the question and signs off.
 
+Methods: Bayesian inference (network meta-analysis priors, assurance), decision analysis
+(probability of success, trade-offs between enrolment speed and representativeness), simulation
+of clinical biomarker endpoints (HbA1c, CGM time in range), public real-world data for site
+selection, and mechanistic PK/PD modelling. [GxP and HIPAA](docs/compliance.md): what it has and
+what it lacks.
+
 ![Stat in the Loop overview: how it works, what it covers, and headline results](docs/statloop_overview.png)
 
 <sub>Source: `docs/src/overview.html`. Re-render with headless Chrome at 1600×760, scale factor 2. Container layout: [architecture](docs/architecture.md).</sub>
@@ -37,7 +43,7 @@ are used.
 | **Site selection** | From public CDC and ClinicalTrials.gov data, sites chosen to balance enrolment and representativeness enrol about twice as fast as the most experienced sites (11 vs 22 months to 800 patients) and are more representative (effective n 750 vs 729) | [Site selection](docs/site-selection.md) |
 | **Review agent** | Seeded-defect benchmark: 3 flawed protocol/SAP sets with 14 defects and 1 clean set to catch false alarms. Ready, not yet run (it calls the Claude API) | [Review benchmark](docs/review-benchmark.md) |
 | **Optional: PK/PD (ODE) model** | A mechanistic drug → glucose → HbA1c model checks the design assumptions: the assumed time constants were off by 1.5–2.5 weeks but do not change the probability of success; escalation changes the speed, not the week-40 effect | [PK/PD module](docs/pkpd-optional.md) |
-| **Testing** | 168 R tests against closed forms and published designs (for example, SURPASS-2's sizing reproduced: 464 vs 468 per arm), 23 Python tests, 16 end-to-end checks through the gate; all run in CI | [Development and tests](docs/development.md) |
+| **Testing** | 168 R tests against closed forms and published designs (for example, SURPASS-2's sizing reproduced: 464 vs 468 per arm), 24 Python tests, 16 end-to-end checks through the gate; all run in CI | [Development and tests](docs/development.md) |
 
 Everything above except the review agent runs without an LLM or API key, from a fixed seed.
 Productivity gains for statisticians have not been measured yet.
