@@ -24,7 +24,7 @@ with 163 per arm. The maximum α over all null rates is 0.0262 at p = 0.5, above
 
 ## Benchmarks (no LLM)
 
-All four run from `stats/` with a fixed seed and write markdown reports to `benchmark/results/`:
+All five run from `stats/` with a fixed seed and write markdown reports to `benchmark/results/`:
 
 | Script | Report | Run time |
 |---|---|---|
@@ -32,3 +32,4 @@ All four run from `stats/` with a fixed seed and write markdown reports to `benc
 | `Rscript ../benchmark/quantitative/longitudinal.R` | `longitudinal.md` | about 80 s |
 | `Rscript ../benchmark/quantitative/sites.R` | `sites.md`, maps | about 3 min |
 | `Rscript ../benchmark/quantitative/propagation.R` | `propagation.md`, assurance curves and sensitivity chart | about 20 s |
+| `Rscript ../benchmark/optional/pkpd.R` | `pkpd.md`, trajectories (optional PK/PD module) | about 15 s |
