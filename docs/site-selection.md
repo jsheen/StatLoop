@@ -47,3 +47,16 @@ Greedy optimisation with a swap pass traces the Pareto front.
 ![Selected sites](../benchmark/results/sites_map.png)
 
 ![Trade-off between enrolment time and effective n](../benchmark/results/sites_tradeoff.png)
+
+## Compared with Amgen's ATOMIC
+
+Amgen's ATOMIC is the closest industry precedent ([Emerj, 2026](https://emerj.com/artificial-intelligence-at-amgen-two-use-cases/)). It learns enrolment rates from
+historical site performance and real-world data, and shows a representation scorecard next to the
+ranking; the study team still chooses the sites. StatLoop differs in three ways:
+- **Assumed, not learned, enrolment.** StatLoop uses a mechanistic allocation model on public data;
+  learning rates from ClinicalTrials.gov history is on the [Future ML](future-avenues.md#future-ml) list.
+- **Representativeness inside the objective**, as a spatial generalisability error, rather than a
+  separate scorecard, so the trade-off is explicit (the Pareto front).
+- **Compared with pre-AI baselines.** ATOMIC's reported result compares its high- and low-ranked
+  sites. StatLoop compares its choice with how sites are usually picked (most experienced, highest
+  prevalence), the baseline the article says is needed before claiming time saved.
