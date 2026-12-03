@@ -2,17 +2,9 @@
 
 [← Back to README](../README.md)
 
-```
-            egress (Claude API / Bedrock)
-                 │
- ┌───────┐  agentnet   ┌──────┐  toolnet   ┌───────┐
- │ agent │ ──────────► │ gate │ ─────────► │ stats │
- └───────┘  (internal) └──────┘ (internal) └───────┘
-  Claude                 │  policy rules     R: validated
-  Tool Runner            │  audit log        statistics
-                         ▼
-               data/docs (read-only)
-```
+![StatLoop container architecture](statloop_architecture.png)
+
+<sub>Source: `docs/src/architecture.html`. Re-render with headless Chrome at 1600×900, scale factor 2.</sub>
 
 | Service | Image | Role |
 |---|---|---|

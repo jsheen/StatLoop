@@ -4,9 +4,9 @@
 design. The LLM plans and explains, validated R code computes every number, a policy gate checks
 every action, and the statistician frames the question and signs off.
 
-![Stat in the Loop overview: where it is used, what it does, and how it is checked](docs/statloop_overview.png)
+![Stat in the Loop overview: how it works, what it covers, and headline results](docs/statloop_overview.png)
 
-<sub>Source: `docs/src/overview.html`. Re-render with headless Chrome at 1600×1170, scale factor 2.</sub>
+<sub>Source: `docs/src/overview.html`. Re-render with headless Chrome at 1600×760, scale factor 2. Container layout: [architecture](docs/architecture.md).</sub>
 
 The worked use case is the **end-of-Phase-2 decision for a type 2 diabetes drug**: a new
 incretin (a GLP-1-based drug, like semaglutide or tirzepatide) compared with semaglutide 1 mg.
