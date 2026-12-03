@@ -1,21 +1,21 @@
 # interferenceAudit
 
-Companies using individual level data may not know areas where there may be interference, where treatments applied at the individual level will have better gains when applied at cluster level. Given free text description of the output metrics, mechanisms we have to optimize these metrics, and company subscription plans, this agentic workflow will identify and rank the best possible prototypes to build. A human in the loop is still needed in order to verify the output, maintaining proper skepticism since AI will still suggest things that don't make sense either for a production system, or even methodologically (it will frequently admit that it made something up). And with regards to the former, there is still no Lean certification for whether something "makes sense in production."
+Clinical trials usually randomize individuals, but many interventions spill over: treating one patient can protect the people they live with, a clinician who learns a new practice applies it to both arms, and participants share information, pills, and habits. Where that happens, an individually randomized trial measures the wrong effect, and treating whole clusters (a household, a ring of contacts, a ward, a village) may deliver larger health gains. Given a free-text description of a trial setting (the condition, the population, the interventions and how they are delivered, and the outcomes), this agentic workflow maps the interference, finds how earlier trials and the causal inference literature handled it, and writes design plans for the most promising cluster-level ideas. A human in the loop is still needed to verify the output, maintaining proper skepticism, since AI will still suggest things that don't make sense operationally, ethically, or even methodologically (it will frequently admit that it made something up). The plans are for discussion with trialists, statisticians, and an ethics committee, not finished protocols.
+
+It is scoped to **phase III and phase IV** trials: confirmatory, pragmatic, comparative-effectiveness, and post-marketing studies, where the question is what happens when an intervention is rolled out and spillover matters most. Dose and short-term safety are taken as established by earlier phases. If the input describes an earlier-phase trial, the agents frame their ideas as the phase III/IV trial that would follow it.
 
 ## When to run it
 
 It is designed for two cases:
 
-- **A user wants to test an idea.** Pass it with `--ideas`. Agents 4 and 5 critique it, score it alongside the generated cards, and write a full plan for it unless it is unsound. Reusing the research from an earlier run, this takes about 8-10 minutes.
-- **Automatically, whenever there is a new mechanism or product.** A new plan, a price change, or a new lever (such as a new notification type) can create new interference. A full run maps the new interference channels and searches for how other companies and the causal inference literature handle them. It takes about 16 minutes.
+- **A user wants to test an idea.** Pass it with `--ideas`. Agents 4 and 5 critique it, score it alongside the generated cards, and write a full plan for it unless it is unsound or unethical. Reusing the research from an earlier run, this takes about 8-10 minutes.
+- **Whenever a phase III or IV trial, or a rollout, is being planned.** A new intervention, delivery channel, or population can create new interference. A full run maps the interference channels and searches for how earlier trials and the causal inference literature handle them. It takes about 16 minutes.
 
 ## Time and cost
 
-- **Full run:** about 16 minutes on `claude-opus-5-5` at medium effort (per-agent times are under the NYT example below).
+- **Full run:** about 16 minutes on `claude-opus-5-5` at medium effort (measured on the earlier subscription-product version of the prompts; not yet re-measured on the clinical trial version).
 - **Idea only (`--ideas`, research reused):** about 8-10 minutes.
-- **Cost:** the example runs used a Claude subscription through Claude Code, so there was no separate per-run charge. The per-token cost on the Anthropic API was not recorded.
-
-Subsequently, a minimum viable product can then be built quickly with an agent.
+- **Cost:** runs through Claude Code use a Claude subscription, so there is no separate per-run charge. The per-token cost on the Anthropic API has not been recorded.
 
 ## Workflow
 
@@ -23,18 +23,18 @@ Five agents run in sequence on `claude-opus-5-5` (medium effort), each seeing th
 
 | Step | Web searches | What it does | Output |
 |---|---|---|---|
-| 1. Interference mapper | up to 6 | Checks prices and the company's own plan rules (who can invite, pay, cancel); maps units, levers × outcomes, and interference channels, with the bias each causes in an individual-level A/B test | `01_interference.md` |
-| 2. Researcher | up to 15 | Finds how other tech companies handled each channel, and the relevant causal inference literature; flags unverified citations | `02_research.md` |
-| 3. Idea generator | none | Writes 6-10 short prototype cards (cluster-level treatments or measurement designs) | `03_cards.md` |
-| 4. Critic and selector | up to 8 | Spot-checks facts and citations, critiques and scores each card, ranks them, and picks the top 2-3 with a brief for each | `04_critique.md` |
-| 5. Plan writer | none | Full plans for the picks only: arms, cluster, design, estimands, metrics, power math shown step by step, build plan, decision rule | `05_plans.md` |
-| Summary | none | Summarizes each planned prototype without ranking or recommending: the idea, which outcomes it promotes (engagement, retention, revenue), levers and cluster, why cluster-level, design, size needed, caveats | `report.md` |
+| 1. Interference mapper | up to 6 | Checks standard of care, the interventions' regulatory status, transmission parameters, registered trials and their phase, and who enrolls and consents; maps units, levers × outcomes, and interference channels, with the bias each causes in an individually randomized trial | `01_interference.md` |
+| 2. Researcher | up to 15 | Finds earlier phase III/IV trials that faced each channel, and the relevant causal inference literature; flags unverified citations | `02_research.md` |
+| 3. Idea generator | none | Writes 6-10 short idea cards (cluster-level treatment strategies or trial designs) | `03_cards.md` |
+| 4. Critic and selector | up to 8 | Spot-checks facts and citations, critiques each card on method, feasibility, ethics, and phase III/IV fit, scores and ranks them, and picks the top 2-3 with a brief for each | `04_critique.md` |
+| 5. Plan writer | none | Full plans for the picks only: phase and the decision it informs (label, guideline, rollout), arms, cluster, consent model, design, estimands (direct, indirect, total, overall), endpoints, power math with the design effect shown step by step, sites and timeline, monitoring and stopping rules, decision rule | `05_plans.md` |
+| Summary | none | Summarizes each planned idea without ranking or recommending: the idea, phase, which outcomes it promotes, interventions and cluster, why cluster-level, design, consent, size needed, caveats | `report.md` |
 
 ## Usage
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m interference_audit.pipeline inputs/nyt.md
+.venv/bin/python -m interference_audit.pipeline inputs/mk1406_anchor.md
 ```
 
 - **Billing:** runs through Claude Code (`claude -p`) on your Claude subscription by default, or the Anthropic API if `ANTHROPIC_API_KEY` is set (`--backend` to choose).
@@ -43,57 +43,24 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 - **Your own ideas:** `--ideas my_ideas.md` sends them straight to Agents 4 and 5. Agent 4 scores them like any card and plans them unless they are unsound. To skip the research, copy `01`-`03` from an earlier run into a new `--run-dir`; Agents 4-5 then take about 8-10 minutes.
 - **Prompts:** `interference_audit/prompts.py`.
 
-## Example: The New York Times
+## Focus: Merck's MK-1406 (CD388) and the ANCHOR phase III trial
 
-- [`examples/nyt/`](examples/nyt/): full run.
-- [`examples/nyt_idea_111826/`](examples/nyt_idea_111826/): same research plus the user idea in [`inputs/nyt_idea_111826.md`](inputs/nyt_idea_111826.md) (fill the empty seats on Family All Access plans with 2-3 members); see Plan 3.
+The project is currently aimed at one drug and trial, described in [`inputs/mk1406_anchor.md`](inputs/mk1406_anchor.md) with a source link for each fact. MK-1406 is a long-acting antiviral, not a vaccine: one 450 mg dose is meant to prevent influenza for a whole season. Merck acquired it with Cidara Therapeutics (announced 2025-11-14, about $9.2 billion). The question is whether giving it to whole clusters (a high-risk person's household, or a whole care home including staff) protects more people than giving it to high-risk individuals alone.
 
-Start with each folder's `report.md`. Facts are as found on 2026-11-18; check anything marked unverified. Both runs predate Agent 1 reading NYT's help center, so their Agents 1-3 wrongly say any member can invite (Agent 4 corrects this).
+**Status as of 2026-12-03:**
 
-**Run time** (subscription, medium effort): Agent 1 3 min, Agent 2 3.7 min, Agent 3 1.1 min, Agent 4 3.1 min, Agent 5 5.2 min, summary under 1 min, so **about 16 min** in total.
+| | |
+|---|---|
+| Trial | ANCHOR, [NCT07159763](https://clinicaltrials.gov/study/NCT07159763): phase III, randomized, placebo-controlled, quadruple-masked |
+| Population | ages 12+ at higher risk of influenza complications: chronic conditions or 65+ (Stratum A), immunocompromised (Stratum B) |
+| Primary endpoint | RT-PCR-confirmed influenza-like illness, from 7 days to 24 weeks after the dose |
+| Status | Recruiting (registry last updated 2026-11-17); started 2025-09-25 |
+| Enrollment | 6,000 reached in the Northern Hemisphere (US, UK) on 2025-11-24; registry now estimates 10,000 |
+| Expected readout | January 2027 in Merck's Q4 2025 presentation; primary completion estimated 2027-07-02 |
+| Results | None published yet. Phase IIb NAVIGATE met its endpoints; 76% efficacy at 450 mg over 24 weeks is reported but not checked against the primary publication |
+| Regulatory | FDA Breakthrough Therapy (Oct 2025) and Fast Track (Jun 2023); one positive phase III is expected to be enough for a BLA |
+| Spillover | ANCHOR does not enroll or measure household members or other contacts |
 
-### Raw free text
+Sources: [ClinicalTrials.gov](https://clinicaltrials.gov/study/NCT07159763), [Merck acquisition release](https://www.merck.com/news/merck-to-acquire-cidara-therapeutics-inc-diversifying-its-portfolio-to-include-late-phase-antiviral-agent/), [Cidara enrollment release](https://www.biospace.com/press-releases/cidara-therapeutics-reaches-target-enrollment-of-phase-3-anchor-trial-evaluating-cd388-for-prevention-of-seasonal-influenza-in-high-risk-populations), [Merck Q4 2025 presentation](https://www.merck.com/wp-content/uploads/sites/124/2026/02/4Q25-Merck-Earnings-Presentation.pdf), [Nature Medicine](https://www.nature.com/articles/s41591-026-04791-y). Re-check before relying on them; the input file marks what is unverified. No example run has been saved yet.
 
-From `inputs/nyt_original.txt`. The last two paragraphs were added later; the three outcomes came from the task description.
-
-> the new york times has the products of: individual account until hitting paywall, individual subscription to news, games, wirecutter, cooking, and the athletic (look up amounts), as well as a family all access plan where 4 people can be on the same plan (i think it is $30 but look up amount), a family game plan (4 people, i think $10). the mechanisms they can get people to go further down the pipeline are email nudges, notifications in the app, better algorithmic recommendations on the home page, push notifications, and personalized paywall
->
-> one good example is nudging people on the games all access to become family all access
->
-> it should be from family games to family all access the point being we are applying a treatment at cluster level
-
-### Reorganized input
-
-What the pipeline reads (`inputs/nyt.md`):
-
-```markdown
-# The New York Times
-
-## Outcomes to optimize
-Engagement, revenue, and retention.
-
-## Products and plans
-- Individual account (free, registered) until hitting the paywall
-- Individual subscriptions: News, Games, Wirecutter, Cooking, and The Athletic (look up current prices)
-- Family All Access plan: up to 4 people on one plan (believed to be about $30; look up the current price)
-- Family Games plan: up to 4 people (believed to be about $10; look up the current price)
-
-## Mechanisms to move people down the funnel
-- Email nudges
-- In-app notifications
-- Better algorithmic recommendations on the home page
-- Push notifications
-- Personalized paywall
-
-## Example of the kind of opportunity we're looking for
-Nudging a Family Games plan (up to 4 members) to upgrade to Family All Access. The point is that the treatment is applied at the cluster level: the whole plan is treated together, rather than nudging members one at a time, since the upgrade decision and its payoff are shared across the plan.
-
-## Plan rules (from NYT's own help center; Agent 1 should read this page)
-Source: https://thenewyorktimeshelpcenter.helpjuice.com/115002788207-Subscriptions/family-subscription (checked 2026-11-18)
-- Only the primary subscriber can manage the family subscription: invites, billing, and cancellation. Other members can manage only their own account information.
-- The plan gives access to up to three additional subscribers. The primary invites them by email or by sending an invitation link.
-- The primary removes a member with "Revoke".
-- Existing subscribers can upgrade in their account. Anyone billed through a third party (App Store, Google) must cancel there before buying a family subscription.
-- Home Delivery and some All Access subscriptions can add extra people as "Bonus subscriptions", managed the same way as family subscriptions.
-- The page does not say whether members must live together, or who is eligible for intro pricing.
-```
+The earlier version of this project audited subscription products, using The New York Times as the example; that version and its example runs are in git history (commit `c6e6bf5`).

@@ -1,17 +1,17 @@
-"""Five-agent interference-audit workflow.
+"""Five-agent interference-audit workflow for clinical trial settings.
 
 Stages (each one is a Claude call; outputs are saved as Markdown):
-  1. interference  - map units, levers, and interference channels; verify prices (web)
-  2. research      - industry precedent and causal-inference literature per channel (web)
-  3. cards         - short prototype idea cards
+  1. interference  - map units, levers, and interference (spillover) channels; verify facts (web)
+  2. research      - prior trials and causal-inference literature per channel (web)
+  3. cards         - short trial-design idea cards
   4. critique      - fact/citation spot-check, critique, ranking, and selection of 2-3 winners (web)
-  5. plans         - full experiment plans for the selected prototypes only
-  then a short summary by outcome (engagement, retention, revenue) -> report.md
+  5. plans         - full trial-design plans for the selected ideas only
+  then a short summary of each plan -> report.md
 
 Usage:
-  python -m interference_audit.pipeline inputs/nyt.md
-  python -m interference_audit.pipeline inputs/nyt.md --run-dir runs/20261118-1200   # resume
-  python -m interference_audit.pipeline inputs/nyt.md --ideas my_ideas.md            # add your own ideas
+  python -m interference_audit.pipeline inputs/mk1406_anchor.md
+  python -m interference_audit.pipeline inputs/mk1406_anchor.md --run-dir runs/20261118-1200   # resume
+  python -m interference_audit.pipeline inputs/mk1406_anchor.md --ideas my_ideas.md            # add your own ideas
 """
 
 from __future__ import annotations
@@ -46,10 +46,10 @@ class Stage:
 
 STAGES = [
     Stage("01_interference", "Agent 1: Interference map", prompts.AGENT1_INTERFERENCE, 6),
-    Stage("02_research", "Agent 2: Industry and literature research", prompts.AGENT2_RESEARCH, 15),
-    Stage("03_cards", "Agent 3: Prototype idea cards", prompts.AGENT3_PROTOTYPES, 0),
+    Stage("02_research", "Agent 2: Prior-trial and literature research", prompts.AGENT2_RESEARCH, 15),
+    Stage("03_cards", "Agent 3: Trial design idea cards", prompts.AGENT3_PROTOTYPES, 0),
     Stage("04_critique", "Agent 4: Critique, ranking, and selection", prompts.AGENT4_CRITIC, 8),
-    Stage("05_plans", "Agent 5: Full plans for the selected prototypes", prompts.AGENT5_PLANS, 0),
+    Stage("05_plans", "Agent 5: Full plans for the selected ideas", prompts.AGENT5_PLANS, 0),
 ]
 SUMMARY_STAGE = Stage("06_summary", "Summary", prompts.SUMMARY, 0)
 
@@ -139,7 +139,7 @@ IDEA_STAGES = ("04_critique", "05_plans", "06_summary")  # user ideas skip the i
 
 
 def build_input(stage: Stage, description: str, prior: dict[str, str], ideas: str | None = None) -> str:
-    parts = [f"<company_description>\n{description.strip()}\n</company_description>"]
+    parts = [f"<trial_description>\n{description.strip()}\n</trial_description>"]
     if ideas and stage.key in IDEA_STAGES:
         parts.append(f"<user_ideas>\n{ideas.strip()}\n</user_ideas>")
     for earlier in STAGES:
@@ -179,10 +179,10 @@ def build_report(summary: str, ideas: str | None) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("description", type=Path, help="Text/Markdown file describing products and levers")
+    ap.add_argument("description", type=Path, help="Text/Markdown file describing the trial setting, interventions, and outcomes")
     ap.add_argument("--run-dir", type=Path, help="Existing run directory to resume (finished stages are skipped)")
     ap.add_argument("--ideas", type=Path,
-                    help="Text/Markdown file of your own prototype ideas, fed directly to Agents 4 and 5")
+                    help="Text/Markdown file of your own trial-design ideas, fed directly to Agents 4 and 5")
     ap.add_argument(
         "--backend", choices=["auto", "api", "claude-code"], default="auto",
         help="api = Anthropic API key (billed per token); claude-code = `claude -p` on your Claude subscription; "
