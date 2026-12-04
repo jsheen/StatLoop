@@ -33,6 +33,23 @@ in `stats/R/`, one module per topic.
 | `list_documents`, `read_document` | Read the documents under review (`.md`, `.txt`, `.json` for now) | — |
 | `submit_finding` | Record a finding for the statistician | — |
 
+## Phased workflow with sign-off
+
+`statloop.agent.graph` runs the same agent as a [LangGraph](https://langchain-ai.github.io/langgraph/)
+graph in phases, and stops after a phase (an interrupt) until the statistician approves it, sends
+it back with a note (the phase reruns with the note), or stops the run.
+
+| Workflow | Phases |
+|---|---|
+| `memo` | prior (`nma`) → sign-off → design (assurance, longitudinal, sites) → sign-off → memo |
+| `review` | checks → sign-off → findings (`submit_finding`) → memo |
+
+The graph only orders the work and gives each phase a subset of the tools; a tool outside its
+phase is refused before it reaches the gate. All phases use one gate session, so the policy rules
+apply as before, and the gate does not rely on the graph. Sign-offs are kept in the graph's state
+and printed at the end. They are not in `audit.jsonl` yet, and the gate does not require them:
+a gate-enforced sign-off needs a channel the agent cannot reach. `--mermaid` prints the graph.
+
 ## Policy rules (`python/statloop/gate/policy.py`)
 
 1. **Registry only.** Unknown tools are blocked.
