@@ -15,7 +15,7 @@ checks. [Methods and notation](docs/methods.md): every model as an equation.
 
 ![Stat in the Loop overview: how it works, what it covers, and headline results](docs/statloop_overview.png)
 
-<sub>Source: `docs/src/overview.html`. Re-render with headless Chrome at 1600×1130, scale factor 2. Container layout: [architecture](docs/architecture.md).</sub>
+<sub>Source: `docs/src/overview.html`. Re-render with headless Chrome at 1600×1290, scale factor 2. Container layout: [architecture](docs/architecture.md).</sub>
 
 The worked use case is the **end-of-Phase-2 decision for a type 2 diabetes drug**: a new
 incretin (a GLP-1-based drug, like semaglutide or tirzepatide) compared with semaglutide 1 mg.
