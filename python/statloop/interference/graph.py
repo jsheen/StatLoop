@@ -1,13 +1,15 @@
-"""The five-agent interference audit as a LangGraph StateGraph.
+"""The five-agent interference audit as a LangGraph StateGraph: the module's entry point.
 
-Same agents, prompts, backends, and run directory as pipeline.py; LangGraph does the orchestration.
-Each stage is a node, the state carries every finished stage's output, and finished stages are
-reused from the run directory, so --run-dir resumes exactly as in pipeline.py.
+The agents, prompts and backends are in pipeline.py. Each stage is a node, the state carries every
+finished stage's output, and finished stages are reused from the run directory, so --run-dir
+resumes a run.
 
   START -> 01_interference -> 02_research -> 03_cards -> 04_critique -> 05_plans -> 06_summary -> report -> END
 
 Usage:
   uv run --project python --extra agent python -m statloop.interference.graph data/interference/mk1406_anchor.md
+  ... --run-dir runs/interference/20261118-1200   # resume (finished stages are skipped)
+  ... --ideas my_ideas.md                         # add your own ideas
   uv run --project python --extra agent python -m statloop.interference.graph --draw   # print the graph as Mermaid
 """
 

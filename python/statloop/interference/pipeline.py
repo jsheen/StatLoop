@@ -4,6 +4,8 @@ Screens a trial for interference (spillover between units) before StatLoop sizes
 the host, outside the sealed containers, because three stages use web search. Its output is LLM
 text with citations that may be wrong: the statistician reviews it before anything depends on it.
 
+The stages and the shared machinery; graph.py runs them as a LangGraph graph.
+
 Stages (each one is a Claude call; outputs are saved as Markdown):
   1. interference  - map units, levers, and interference (spillover) channels; verify facts (web)
   2. research      - prior trials and causal-inference literature per channel (web)
@@ -12,10 +14,7 @@ Stages (each one is a Claude call; outputs are saved as Markdown):
   5. plans         - full trial-design plans for the selected ideas only
   then a short summary of each plan -> report.md
 
-Usage, from the repository root:
-  uv run --project python --extra agent python -m statloop.interference.pipeline data/interference/mk1406_anchor.md
-  ... --run-dir runs/interference/20261118-1200   # resume
-  ... --ideas my_ideas.md                         # add your own ideas
+Run it with statloop.interference.graph (see that module for usage).
 """
 
 from __future__ import annotations
@@ -231,18 +230,3 @@ def setup(args: argparse.Namespace) -> tuple[str, anthropic.Anthropic | None, Pa
 
     client = anthropic.Anthropic() if backend == "api" else None
     return backend, client, run_dir, description, ideas
-
-
-def main() -> None:
-    backend, client, run_dir, description, ideas = setup(parse_args())
-    outputs: dict[str, str] = {}
-
-    for stage in STAGES:
-        outputs[stage.key] = run_stage(stage, backend, client, run_dir, description, outputs, ideas)
-    summary = run_stage(SUMMARY_STAGE, backend, client, run_dir, description, outputs, ideas, cite_sources=False)
-    (run_dir / "report.md").write_text(build_report(summary, ideas))
-    print(f"Done. Report: {run_dir / 'report.md'}", file=sys.stderr)
-
-
-if __name__ == "__main__":
-    main()

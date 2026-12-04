@@ -68,7 +68,7 @@ LangGraph built.
 From the repository root, with [uv](https://docs.astral.sh/uv/) (no Docker needed):
 
 ```bash
-uv run --project python --extra agent python -m statloop.interference.pipeline data/interference/mk1406_anchor.md
+uv run --project python --extra agent python -m statloop.interference.graph data/interference/mk1406_anchor.md
 ```
 
 - **Billing:** runs through Claude Code (`claude -p`) on your Claude subscription by default, or the Anthropic API if `ANTHROPIC_API_KEY` is set (`--backend` to choose).
@@ -76,7 +76,7 @@ uv run --project python --extra agent python -m statloop.interference.pipeline d
 - **Resume:** `--run-dir runs/interference/<timestamp>` skips finished steps and reuses that run's recorded input. Delete a step's file to rerun just that step.
 - **Your own ideas:** `--ideas my_ideas.md` sends them straight to Agents 4 and 5. Agent 4 scores them like any card and plans them unless they are unsound. To skip the research, copy `01`-`03` from an earlier run into a new `--run-dir`; Agents 4-5 then take about 8-10 minutes.
 - **Prompts:** `python/statloop/interference/prompts.py`.
-- **LangGraph:** `python -m statloop.interference.graph` runs the same workflow as a LangGraph `StateGraph`, with the same flags, outputs, and resume behavior. Each stage is a node, and the state holds every finished stage's output. `--draw` prints the graph as Mermaid.
+- **Graph:** the workflow is a LangGraph `StateGraph` (`graph.py`); each stage is a node, and the state holds every finished stage's output. `--draw` prints it as Mermaid.
 - **Hand-off to StatLoop:** after review, copy the parts you rely on (usually `01_interference.md` and `report.md`) into `data/docs/`.
 
 ## Focus: Merck's MK-1406 (CD388) and the ANCHOR phase III trial

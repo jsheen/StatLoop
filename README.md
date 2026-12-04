@@ -86,16 +86,8 @@ Stop with `docker compose down`. Images stay cached; `docker system prune` recla
 
 ## Roadmap
 
-[Future avenues](docs/future-avenues.md): subgroups, drug interactions, and causal inference
-with AI (automated trial emulation, data fusion, sensitivity analysis, transportability).
-
-- Protocol digitization into a structured study definition, with a citation for every field
-- Cross-document QC with Z3
-- Dafny-verified multiplicity-graph checker
-- PDF input
-- Reviewer sign-off app (teal)
-- More seeded-defect documents (and real public SAPs) for the benchmark
-- Weight and TIR evidence files; per-endpoint priors
-- Pharmaverse base image to match Roche's stack (`ghcr.io/pharmaverse/docker_pharmaverse`; amd64 only, several GB)
+Verification work (a margin-provenance rule, machine-readable SAPs, signed sign-off) is in the
+[regulatory map](docs/regulatory-map.md#next-steps); modelling and engineering work is in
+[future avenues](docs/future-avenues.md).
 
 Synthetic and public data only. Planned benefits are design goals, not demonstrated results.

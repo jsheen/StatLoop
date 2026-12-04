@@ -51,3 +51,14 @@ Each requirement falls into one of three groups:
 The three candidate rules need no new statistics: each reuses a tool StatLoop already has.
 **Margin provenance comes first.** The worked case is a non-inferiority comparison with
 semaglutide, and the margin is the one design input the agent can still type freely.
+
+## Next steps
+
+1. **Margin provenance rule:** a non-inferiority margin from a logged synthesis of
+   placebo-controlled trials (M1, M2), copied by the gate.
+2. **Multiplicity and sensitivity rules:** require a passed `graph_check` and a sensitivity run.
+3. **Machine-readable protocol and SAP:** digitise the protocol into a structured study
+   definition (USDM), with a citation for every field; then check that the analyses run match the
+   SAP, and cross-document consistency with Z3.
+4. **A Dafny-verified checker** for multiplicity graphs.
+5. **Signed sign-off:** a reviewer app (teal) that records an attributable approval for each phase.
