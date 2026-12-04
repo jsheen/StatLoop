@@ -177,8 +177,27 @@ def build_report(summary: str, ideas: str | None) -> str:
     return "\n\n".join(parts) + "\n"
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def run_stage(stage: Stage, backend: str, client: anthropic.Anthropic | None, run_dir: Path,
+              description: str, outputs: dict[str, str], ideas: str | None, cite_sources: bool = True) -> str:
+    """Run one stage and save its output, or reuse the saved output if the stage already finished."""
+    out_path = run_dir / f"{stage.key}.md"
+    if out_path.exists():
+        print(f"[skip] {stage.title} (found {out_path})", file=sys.stderr)
+        return out_path.read_text()
+    print(f"[run]  {stage.title}", file=sys.stderr)
+    prompt = build_input(stage, description, outputs, ideas)
+    if backend == "api":
+        text, sources = run_agent(client, stage, prompt)
+    else:
+        text, sources = run_agent_claude_code(stage, prompt)
+    if cite_sources and sources:
+        text += "\n\n---\n### Sources cited by web search\n" + "\n".join(f"- [{t}]({u})" for t, u in sources)
+    out_path.write_text(text)
+    return text
+
+
+def parse_args(doc: str = __doc__) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("description", type=Path, help="Text/Markdown file describing the trial setting, interventions, and outcomes")
     ap.add_argument("--run-dir", type=Path, help="Existing run directory to resume (finished stages are skipped)")
     ap.add_argument("--ideas", type=Path,
@@ -188,8 +207,11 @@ def main() -> None:
         help="api = Anthropic API key (billed per token); claude-code = `claude -p` on your Claude subscription; "
              "auto = api if ANTHROPIC_API_KEY is set, else claude-code",
     )
-    args = ap.parse_args()
+    return ap.parse_args()
 
+
+def setup(args: argparse.Namespace) -> tuple[str, anthropic.Anthropic | None, Path, str, str | None]:
+    """Pick the backend and prepare the run directory. Returns (backend, client, run_dir, description, ideas)."""
     backend = args.backend
     if backend == "auto":
         backend = "api" if os.environ.get("ANTHROPIC_API_KEY") else "claude-code"
@@ -204,36 +226,16 @@ def main() -> None:
     ideas = recorded_or_new(run_dir / "00_ideas.md", args.ideas)
 
     client = anthropic.Anthropic() if backend == "api" else None
+    return backend, client, run_dir, description, ideas
+
+
+def main() -> None:
+    backend, client, run_dir, description, ideas = setup(parse_args())
     outputs: dict[str, str] = {}
 
     for stage in STAGES:
-        out_path = run_dir / f"{stage.key}.md"
-        if out_path.exists():
-            print(f"[skip] {stage.title} (found {out_path})", file=sys.stderr)
-            outputs[stage.key] = out_path.read_text()
-            continue
-        print(f"[run]  {stage.title}", file=sys.stderr)
-        prompt = build_input(stage, description, outputs, ideas)
-        if backend == "api":
-            text, sources = run_agent(client, stage, prompt)
-        else:
-            text, sources = run_agent_claude_code(stage, prompt)
-        if sources:
-            text += "\n\n---\n### Sources cited by web search\n" + "\n".join(f"- [{t}]({u})" for t, u in sources)
-        out_path.write_text(text)
-        outputs[stage.key] = text
-
-    summary_path = run_dir / f"{SUMMARY_STAGE.key}.md"
-    if summary_path.exists():
-        summary = summary_path.read_text()
-    else:
-        print(f"[run]  {SUMMARY_STAGE.title}", file=sys.stderr)
-        prompt = build_input(SUMMARY_STAGE, description, outputs, ideas)
-        if backend == "api":
-            summary, _ = run_agent(client, SUMMARY_STAGE, prompt)
-        else:
-            summary, _ = run_agent_claude_code(SUMMARY_STAGE, prompt)
-        summary_path.write_text(summary)
+        outputs[stage.key] = run_stage(stage, backend, client, run_dir, description, outputs, ideas)
+    summary = run_stage(SUMMARY_STAGE, backend, client, run_dir, description, outputs, ideas, cite_sources=False)
     (run_dir / "report.md").write_text(build_report(summary, ideas))
     print(f"Done. Report: {run_dir / 'report.md'}", file=sys.stderr)
 

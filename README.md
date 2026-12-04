@@ -42,6 +42,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 - **Resume:** `--run-dir runs/<timestamp>` skips finished steps and reuses that run's recorded input. Delete a step's file to rerun just that step.
 - **Your own ideas:** `--ideas my_ideas.md` sends them straight to Agents 4 and 5. Agent 4 scores them like any card and plans them unless they are unsound. To skip the research, copy `01`-`03` from an earlier run into a new `--run-dir`; Agents 4-5 then take about 8-10 minutes.
 - **Prompts:** `interference_audit/prompts.py`.
+- **LangGraph:** `.venv/bin/python -m interference_audit.graph inputs/mk1406_anchor.md` runs the same workflow as a LangGraph `StateGraph` (`interference_audit/graph.py`), with the same flags, outputs, and resume behavior. Each stage is a node, and the state holds every finished stage's output. `--draw` prints the graph as Mermaid.
 
 ## Focus: Merck's MK-1406 (CD388) and the ANCHOR phase III trial
 
