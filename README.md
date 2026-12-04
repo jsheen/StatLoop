@@ -45,7 +45,7 @@ are used.
 | **Site selection** | From public CDC and ClinicalTrials.gov data, sites chosen to balance enrolment and representativeness enrol about twice as fast as the most experienced sites (11 vs 22 months to 800 patients) and are more representative (effective n 750 vs 729) | [Site selection](docs/site-selection.md) |
 | **Review agent** | Seeded-defect benchmark: 3 flawed protocol/SAP sets with 14 defects and 1 clean set to catch false alarms. Ready, not yet run (it calls the Claude API) | [Review benchmark](docs/review-benchmark.md) |
 | **Optional: PK/PD (ODE) model** | A mechanistic drug → glucose → HbA1c model checks the design assumptions: the assumed time constants were off by 1.5–2.5 weeks but do not change the probability of success; escalation changes the speed, not the week-40 effect | [PK/PD module](docs/pkpd-optional.md) |
-| **Testing** | 168 R tests against closed forms and published designs (for example, SURPASS-2's sizing reproduced: 464 vs 468 per arm), 24 Python tests, 16 end-to-end checks through the gate; all run in CI | [Development and tests](docs/development.md) |
+| **Testing** | 168 R tests against closed forms and published designs (for example, SURPASS-2's sizing reproduced: 464 vs 468 per arm), 30 Python tests, 16 end-to-end checks through the gate; all run in CI | [Development and tests](docs/development.md) |
 
 Everything above except the review agent runs without an LLM or API key, from a fixed seed.
 Productivity gains for statisticians have not been measured yet.
@@ -68,6 +68,14 @@ Run the review agent on the demo SAP. This calls the Claude API, which costs mon
 ```sh
 export ANTHROPIC_API_KEY=...
 docker compose run --rm agent statloop.agent.main "Review demo_sap.md"
+```
+
+Or run it as a phased workflow with statistician sign-off ([LangGraph](docs/architecture.md#phased-workflow-with-sign-off)).
+The run stops after each phase until you approve it, send it back with a note, or stop:
+
+```sh
+docker compose run --rm agent statloop.agent.graph memo "Write a design memo for the new incretin vs semaglutide 1 mg"
+docker compose run --rm agent statloop.agent.graph review "Review t2d/protocol_synopsis.md and t2d/sap.md"
 ```
 
 To use Amazon Bedrock instead, set `STATLOOP_PROVIDER=bedrock` and `AWS_REGION`, plus AWS credentials.
