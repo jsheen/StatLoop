@@ -3,7 +3,8 @@
 [← Back to README](../README.md)
 
 StatLoop is a prototype and makes **no compliance claim**. This page maps its design onto the
-expectations it would have to meet in a regulated setting.
+expectations it would have to meet in a regulated setting. The statistical content of the
+guidances (estimands, margins, multiplicity) is in the [regulatory map](regulatory-map.md).
 
 ## GxP (GAMP 5; 21 CFR Part 11 for electronic records and signatures)
 

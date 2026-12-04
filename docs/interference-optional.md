@@ -28,9 +28,9 @@ It is designed for two cases:
 
 ## Time and cost
 
-- **Full run:** about 16 minutes on `claude-opus-5-5` at medium effort (measured on the earlier subscription-product version of the prompts; not yet re-measured on the clinical trial version).
-- **Idea only (`--ideas`, research reused):** about 8-10 minutes.
-- **Cost:** runs through Claude Code use a Claude subscription, so there is no separate per-run charge. The per-token cost on the Anthropic API has not been recorded.
+About 16 minutes for a full run and 8-10 for `--ideas` with the research reused, on
+`claude-opus-5-5` at medium effort (measured on the earlier, subscription-product prompts). Through
+Claude Code it uses your Claude subscription; the per-token API cost has not been recorded.
 
 ## Workflow
 
@@ -83,21 +83,7 @@ uv run --project python --extra agent python -m statloop.interference.pipeline d
 
 The project is currently aimed at one drug and trial, described in [`data/interference/mk1406_anchor.md`](../data/interference/mk1406_anchor.md) with a source link for each fact. MK-1406 is a long-acting antiviral, not a vaccine: one 450 mg dose is meant to prevent influenza for a whole season. Merck acquired it with Cidara Therapeutics (announced 2025-11-14, about $9.2 billion). The question is whether giving it to whole clusters (a high-risk person's household, or a whole care home including staff) protects more people than giving it to high-risk individuals alone.
 
-**Status as of 2026-12-03:**
-
-| | |
-|---|---|
-| Trial | ANCHOR, [NCT07159763](https://clinicaltrials.gov/study/NCT07159763): phase III, randomized, placebo-controlled, quadruple-masked |
-| Population | ages 12+ at higher risk of influenza complications: chronic conditions or 65+ (Stratum A), immunocompromised (Stratum B) |
-| Primary endpoint | RT-PCR-confirmed influenza-like illness, from 7 days to 24 weeks after the dose |
-| Status | Recruiting (registry last updated 2026-11-17); started 2025-09-25 |
-| Enrollment | 6,000 reached in the Northern Hemisphere (US, UK) on 2025-11-24; registry now estimates 10,000 |
-| Expected readout | January 2027 in Merck's Q4 2025 presentation; primary completion estimated 2027-07-02 |
-| Results | None published yet. Phase IIb NAVIGATE met its endpoints; 76% efficacy at 450 mg over 24 weeks is reported but not checked against the primary publication |
-| Regulatory | FDA Breakthrough Therapy (Oct 2025) and Fast Track (Jun 2023); one positive phase III is expected to be enough for a BLA |
-| Spillover | ANCHOR does not enroll or measure household members or other contacts |
-
-Sources: [ClinicalTrials.gov](https://clinicaltrials.gov/study/NCT07159763), [Merck acquisition release](https://www.merck.com/news/merck-to-acquire-cidara-therapeutics-inc-diversifying-its-portfolio-to-include-late-phase-antiviral-agent/), [Cidara enrollment release](https://www.biospace.com/press-releases/cidara-therapeutics-reaches-target-enrollment-of-phase-3-anchor-trial-evaluating-cd388-for-prevention-of-seasonal-influenza-in-high-risk-populations), [Merck Q4 2025 presentation](https://www.merck.com/wp-content/uploads/sites/124/2026/02/4Q25-Merck-Earnings-Presentation.pdf), [Nature Medicine](https://www.nature.com/articles/s41591-026-04791-y). Re-check before relying on them; the input file marks what is unverified. No example run has been saved yet.
+Its status (ANCHOR, NCT07159763: phase III, recruiting, no household members enrolled or measured) is in the input file with a source for each fact; re-check it before relying on it. No example run has been saved yet.
 
 The earlier version of this project audited subscription products, using The New York Times as the example. Its prompts are in git history (commit `c6e6bf5`); its example runs were never committed.
 
