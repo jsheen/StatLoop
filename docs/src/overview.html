@@ -13,6 +13,8 @@ h2{font-size:15px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
 .chips{display:flex;gap:12px}
 .chip{flex:1;border:1.5px solid #d5d8de;border-radius:10px;padding:13px 16px;font-size:16px;color:#3d414b;line-height:1.35}
 .chip b{display:block;font-size:18px;color:#1d1f24;margin-bottom:2px}
+.chip.opt{border-style:dashed;border-color:#9aa0ab;background:#fafbfc}
+.chip.opt i{font-style:normal;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#6b6f7a;margin-left:6px;font-weight:600}
 .stats{display:flex;gap:16px}
 .st{flex:1;border-radius:12px;background:#f4f6fa;padding:16px 20px}
 .st .v{font-size:32px;font-weight:700;color:#2f5bd3;letter-spacing:-0.5px}
@@ -57,6 +59,8 @@ h2{font-size:15px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
   <div class="chip"><b>Design</b>Assurance, both estimands</div>
   <div class="chip"><b>Longitudinal</b>MMRM, imputation, dropout</div>
   <div class="chip"><b>Sites</b>Speed vs representativeness</div>
+  <div class="chip opt"><b>PK/PD<i>optional</i></b>Mechanistic check of the HbA1c curve</div>
+  <div class="chip opt"><b>Interference<i>optional</i></b>Spillover screen, cluster designs</div>
 </div>
 
 <h2>Headline results</h2>
@@ -64,7 +68,7 @@ h2{font-size:15px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
   <div class="st"><div class="v">90% → 60%</div><p>A design claiming 90% power has a 60% real chance of success</p></div>
   <div class="st"><div class="v">−0.59 vs −1.93</div><p>The evidence-based prior predicts unseen trials far better than a vague one</p></div>
   <div class="st"><div class="v">11 vs 22 months</div><p>Optimised sites enrol 800 patients twice as fast as the most experienced</p></div>
-  <div class="st"><div class="v">168 + 24 tests</div><p>R and Python, against closed forms and published designs, in CI</p></div>
+  <div class="st"><div class="v">168 + 36 tests</div><p>R and Python, against closed forms and published designs, in CI</p></div>
 </div>
 <div class="foot">Not yet measured: the review agent's accuracy (benchmark ready) and productivity gains.</div>
 </body></html>

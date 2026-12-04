@@ -10,7 +10,8 @@ Methods: Bayesian inference (network meta-analysis priors, assurance), decision 
 (probability of success, trade-offs between enrolment speed and representativeness), simulation
 of clinical biomarker endpoints (HbA1c, CGM time in range), public real-world data for site
 selection, and mechanistic PK/PD modelling. [GxP and HIPAA](docs/compliance.md): what it has and
-what it lacks. [Methods and notation](docs/methods.md): every model as an equation.
+what it lacks. [Regulatory map](docs/regulatory-map.md): which guidance requirements the gate
+checks. [Methods and notation](docs/methods.md): every model as an equation.
 
 ![Stat in the Loop overview: how it works, what it covers, and headline results](docs/statloop_overview.png)
 
@@ -45,9 +46,10 @@ are used.
 | **Site selection** | From public CDC and ClinicalTrials.gov data, sites chosen to balance enrolment and representativeness enrol about twice as fast as the most experienced sites (11 vs 22 months to 800 patients) and are more representative (effective n 750 vs 729) | [Site selection](docs/site-selection.md) |
 | **Review agent** | Seeded-defect benchmark: 3 flawed protocol/SAP sets with 14 defects and 1 clean set to catch false alarms. Ready, not yet run (it calls the Claude API) | [Review benchmark](docs/review-benchmark.md) |
 | **Optional: PK/PD (ODE) model** | A mechanistic drug → glucose → HbA1c model checks the design assumptions: the assumed time constants were off by 1.5–2.5 weeks but do not change the probability of success; escalation changes the speed, not the week-40 effect | [PK/PD module](docs/pkpd-optional.md) |
-| **Testing** | 168 R tests against closed forms and published designs (for example, SURPASS-2's sizing reproduced: 464 vs 468 per arm), 30 Python tests, 16 end-to-end checks through the gate; all run in CI | [Development and tests](docs/development.md) |
+| **Optional: interference audit** | For trials where units may affect each other (households, wards, transmission). Five agents with web search map the spillover channels, find how earlier trials handled them, and draft cluster-level designs for the statistician to review. Runs on the host, not in the sealed containers; its sample sizes are not yet checked by registry tools | [Interference module](docs/interference-optional.md) |
+| **Testing** | 168 R tests against closed forms and published designs (for example, SURPASS-2's sizing reproduced: 464 vs 468 per arm), 36 Python tests, 16 end-to-end checks through the gate; all run in CI | [Development and tests](docs/development.md) |
 
-Everything above except the review agent runs without an LLM or API key, from a fixed seed.
+Everything above except the review agent and the interference audit runs without an LLM or API key, from a fixed seed.
 Productivity gains for statisticians have not been measured yet.
 
 For context, [AI and ML in clinical development](docs/ai-in-clinical-development.md) covers the
@@ -84,16 +86,8 @@ Stop with `docker compose down`. Images stay cached; `docker system prune` recla
 
 ## Roadmap
 
-[Future avenues](docs/future-avenues.md): subgroups, drug interactions, and causal inference
-with AI (automated trial emulation, data fusion, sensitivity analysis, transportability).
-
-- Protocol digitization into a structured study definition, with a citation for every field
-- Cross-document QC with Z3
-- Dafny-verified multiplicity-graph checker
-- PDF input
-- Reviewer sign-off app (teal)
-- More seeded-defect documents (and real public SAPs) for the benchmark
-- Weight and TIR evidence files; per-endpoint priors
-- Pharmaverse base image to match Roche's stack (`ghcr.io/pharmaverse/docker_pharmaverse`; amd64 only, several GB)
+Verification work (a margin-provenance rule, machine-readable SAPs, signed sign-off) is in the
+[regulatory map](docs/regulatory-map.md#next-steps); modelling and engineering work is in
+[future avenues](docs/future-avenues.md).
 
 Synthetic and public data only. Planned benefits are design goals, not demonstrated results.
