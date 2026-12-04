@@ -9,7 +9,7 @@ expectations it would have to meet in a regulated setting.
 
 | Expectation | In StatLoop | Gap |
 |---|---|---|
-| Validated system | 168 R and 30 Python tests against closed forms and published designs, run when each image is built; images pinned by digest | Formal validation package: user requirements, risk assessment, traceability from requirements to tests |
+| Validated system | 168 R and 36 Python tests against closed forms and published designs, run when each image is built; images pinned by digest | Formal validation package: user requirements, risk assessment, traceability from requirements to tests |
 | Audit trail | Every call logged: time, run ID, argument and result hashes, decision, image tag, model, prompt hash. Records are hash-chained, so editing or deleting a line is detected (`statloop.gate.audit.verify`) | Does not record *who* made a call; no secure off-host copy |
 | Reproducibility | Fixed seeds, pinned images, a dated package snapshot, version control | Formal change control and release records |
 | Electronic signatures | The statistician's sign-off is a workflow step | No signed, attributable sign-off record |

@@ -45,9 +45,10 @@ are used.
 | **Site selection** | From public CDC and ClinicalTrials.gov data, sites chosen to balance enrolment and representativeness enrol about twice as fast as the most experienced sites (11 vs 22 months to 800 patients) and are more representative (effective n 750 vs 729) | [Site selection](docs/site-selection.md) |
 | **Review agent** | Seeded-defect benchmark: 3 flawed protocol/SAP sets with 14 defects and 1 clean set to catch false alarms. Ready, not yet run (it calls the Claude API) | [Review benchmark](docs/review-benchmark.md) |
 | **Optional: PK/PD (ODE) model** | A mechanistic drug → glucose → HbA1c model checks the design assumptions: the assumed time constants were off by 1.5–2.5 weeks but do not change the probability of success; escalation changes the speed, not the week-40 effect | [PK/PD module](docs/pkpd-optional.md) |
-| **Testing** | 168 R tests against closed forms and published designs (for example, SURPASS-2's sizing reproduced: 464 vs 468 per arm), 30 Python tests, 16 end-to-end checks through the gate; all run in CI | [Development and tests](docs/development.md) |
+| **Optional: interference audit** | For trials where units may affect each other (households, wards, transmission). Five agents with web search map the spillover channels, find how earlier trials handled them, and draft cluster-level designs for the statistician to review. Runs on the host, not in the sealed containers; its sample sizes are not yet checked by registry tools | [Interference module](docs/interference-optional.md) |
+| **Testing** | 168 R tests against closed forms and published designs (for example, SURPASS-2's sizing reproduced: 464 vs 468 per arm), 36 Python tests, 16 end-to-end checks through the gate; all run in CI | [Development and tests](docs/development.md) |
 
-Everything above except the review agent runs without an LLM or API key, from a fixed seed.
+Everything above except the review agent and the interference audit runs without an LLM or API key, from a fixed seed.
 Productivity gains for statisticians have not been measured yet.
 
 For context, [AI and ML in clinical development](docs/ai-in-clinical-development.md) covers the

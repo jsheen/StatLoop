@@ -1,4 +1,8 @@
-"""Five-agent interference-audit workflow for clinical trial settings.
+"""Optional module: five-agent interference audit for clinical trial settings.
+
+Screens a trial for interference (spillover between units) before StatLoop sizes it. It runs on
+the host, outside the sealed containers, because three stages use web search. Its output is LLM
+text with citations that may be wrong: the statistician reviews it before anything depends on it.
 
 Stages (each one is a Claude call; outputs are saved as Markdown):
   1. interference  - map units, levers, and interference (spillover) channels; verify facts (web)
@@ -8,10 +12,10 @@ Stages (each one is a Claude call; outputs are saved as Markdown):
   5. plans         - full trial-design plans for the selected ideas only
   then a short summary of each plan -> report.md
 
-Usage:
-  python -m interference_audit.pipeline inputs/mk1406_anchor.md
-  python -m interference_audit.pipeline inputs/mk1406_anchor.md --run-dir runs/20261118-1200   # resume
-  python -m interference_audit.pipeline inputs/mk1406_anchor.md --ideas my_ideas.md            # add your own ideas
+Usage, from the repository root:
+  uv run --project python --extra agent python -m statloop.interference.pipeline data/interference/mk1406_anchor.md
+  ... --run-dir runs/interference/20261118-1200   # resume
+  ... --ideas my_ideas.md                         # add your own ideas
 """
 
 from __future__ import annotations
@@ -219,7 +223,7 @@ def setup(args: argparse.Namespace) -> tuple[str, anthropic.Anthropic | None, Pa
         sys.exit("Claude Code CLI (`claude`) not found on PATH; install it or use --backend api.")
     print(f"Backend: {backend}", file=sys.stderr)
 
-    run_dir = args.run_dir or Path("runs") / dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    run_dir = args.run_dir or Path("runs") / "interference" / dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     run_dir.mkdir(parents=True, exist_ok=True)
     # On resume, keep using the inputs the run started with, so all stages see the same thing.
     description = recorded_or_new(run_dir / "00_input.md", args.description)

@@ -7,8 +7,8 @@ reused from the run directory, so --run-dir resumes exactly as in pipeline.py.
   START -> 01_interference -> 02_research -> 03_cards -> 04_critique -> 05_plans -> 06_summary -> report -> END
 
 Usage:
-  python -m interference_audit.graph inputs/mk1406_anchor.md            # same flags as pipeline.py
-  python -m interference_audit.graph --draw                             # print the graph as Mermaid
+  uv run --project python --extra agent python -m statloop.interference.graph data/interference/mk1406_anchor.md
+  uv run --project python --extra agent python -m statloop.interference.graph --draw   # print the graph as Mermaid
 """
 
 from __future__ import annotations
