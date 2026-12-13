@@ -3,7 +3,7 @@
 [← Back to README](../README.md)
 
 Nothing on this page is implemented unless it says so: heterogeneous effects, drug interactions,
-future ML, an engineering backlog, and a pointer to the wider causal inference agenda.
+future ML, trial design as a high-dimensional search, an engineering backlog, and a pointer to the wider causal inference agenda.
 
 ## Heterogeneous effects
 
@@ -90,6 +90,32 @@ decision comes from validated, tested code:
 
 Option 1 is the most relevant: regulators already accept it, and it reuses the assurance and
 type I error machinery.
+
+## Trial design is itself a high-dimensional problem
+
+The patient state in a clinical world model is high-dimensional
+([DoubleVision, thread C](doublevision/bridging-biology-and-trials.md)), and so is the design
+space. A Phase 3 design is many choices made together: sample size and allocation ratio, the
+population (inclusion criteria, enrichment, stratification factors), the endpoints and estimand,
+the analysis model and how intercurrent events are handled, sites and countries, visit schedule
+and duration, interim analyses and adaptation rules, and multiplicity control. These choices
+interact. Enrichment changes both the effect size and how fast sites enrol; the estimand changes
+which discontinuations hurt; sites change who enrols and so the effect being estimated.
+
+StatLoop searches the space one or two axes at a time, with the rest held fixed:
+
+| Where | Axes searched | Held fixed |
+|---|---|---|
+| [Design efficiency](design-efficiency.md) | Sample size, against probability of success | Population, endpoint, analysis, sites |
+| [Longitudinal design](longitudinal.md) | Estimand and analysis, discontinuation, primary time point (week 24 vs 40) | Sample size (400 per arm), population, sites |
+| [Site selection](site-selection.md) | Which sites, trading enrolment speed against representativeness | Sample size, effect size |
+
+So each result is optimal only along its own slice. A joint search would need one objective over
+the whole design (for example, expected value of the decision, with probability of success, cost,
+time and representativeness as terms) and a way to search it when each evaluation is a
+simulation: Bayesian optimisation or a surrogate model over the simulator, with type I error
+checked at the chosen design and not only along the path. Not planned yet; the first step would be
+to couple sample size and site selection, since enrolment time already depends on both.
 
 ## Engineering backlog
 

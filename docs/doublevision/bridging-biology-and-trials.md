@@ -67,7 +67,7 @@ _Last updated: 2026-12-03_
 
 ### Thread C: Clinical world models with g-formula discipline
 
-**Framing.** An action-conditioned patient world model trained on observational data is essentially a **parametric g-formula** at scale. The idea is old (Robins 1986). What's new is high-dimensional state and deep sequence models.
+**Framing.** An action-conditioned patient world model trained on observational data is essentially a **parametric g-formula** at scale. The idea is old (Robins 1986). What's new is high-dimensional state and deep sequence models. The design space the simulations feed is high-dimensional too ([future avenues](../future-avenues.md#trial-design-is-itself-a-high-dimensional-problem)).
 
 **What exists**
 - "One Patient, Two Futures" (NeurIPS 2026): an ICU world model reproduced the direction of lactated Ringer's vs. saline RCT effects.
