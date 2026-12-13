@@ -62,6 +62,23 @@ benchmarks rather than in use. Genentech's gRED agent and AstraZeneca's protocol
 | **ClinicalReTrial** | Academic | Self-improving agent that redesigns failed protocols (diagnose, modify, evaluate) | An outcome-prediction model scores each redesign | 83.3% of trials "improved" according to the predictor, on TrialBench ([arXiv 2601.00290](https://arxiv.org/abs/2601.00290)) |
 | **TrialMind** | Academic | Evidence synthesis: search, screen and extract trial results for meta-analysis | LLM extraction; standard meta-analysis | Benchmark of 870 studies; user study: 44% time saved in screening, 63% in extraction ([npj Digit Med 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12331930/)) |
 | **ClinProt.ai** | PharmaSUG 2026 paper | Protocol, SAP and TFL-validation agents from a trial title | LLM drafting | Conference paper ([PharmaSUG](https://pharmasug.org/proceedings/2026/PO/PharmaSUG-2026-PO-395.pdf)) |
+| **N-Power AI** | Academic | Three agents choose the statistical test and R function for power and sample size, then run it | LLM selects; R computes | Six scenarios checked against R output ([bioRxiv 2025](https://www.biorxiv.org/content/10.1101/2025.02.06.636776v1.full)) |
+| **BACTA-GPT** | Cytel | Fine-tuned GPT-3.5 turns a natural-language request into R/JAGS code for a Bayesian adaptive design and simulates its operating characteristics | LLM-written code | Proof of concept; the authors flag validation as open ([arXiv 2507.02130](https://arxiv.org/abs/2507.02130v1)) |
+| **TrialGenie** | Academic | Five agents (Supervisor, Trialist, Informatician and others) generate and refine protocols with real-world data | LLM agents over real-world data | Preprint ([PDF](https://surajraj99.github.io/files/pubs/2025-04-20-trial_genie.pdf)) |
+
+Related evaluations, not systems:
+
+- **TrialAgentBench**: 3,072 tasks scoring agents on trial evidence analysis and development
+  decisions at different budgets ([arXiv 2611.30916](https://arxiv.org/pdf/2611.30916v1)). A
+  possible external benchmark for StatLoop.
+- **Claude on a clinical analysis (JMIR 2026)**: chat, code and autonomous modes compared with a
+  validated R analysis from a published study, documenting failure modes
+  ([JMIR](https://www.jmir.org/2026/1/e99597)). Evidence for why numbers should come from tools.
+- **LLM-elicited priors**: how many patients an LLM-derived prior could save
+  ([arXiv 2509.04250](https://arxiv.org/pdf/2509.04250)). The prior comes from the LLM rather than
+  from scored evidence, the opposite of StatLoop's rule 7.
+
+These summaries come from abstracts and preprint pages; check the full texts before citing them.
 
 ## Why there is no head-to-head benchmark
 

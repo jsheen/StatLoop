@@ -2,9 +2,10 @@
 
 [![CI](https://github.com/jsheen/StatLoop/actions/workflows/ci.yml/badge.svg)](https://github.com/jsheen/StatLoop/actions/workflows/ci.yml)
 
-**Stat in the Loop**: an agentic workflow for AI-assisted statistical work on Phase 3 trial
-design. The LLM plans and explains, validated R code computes every number, a policy gate checks
-every action, and the statistician frames the question and signs off.
+**Stat in the Loop**: a reliable agentic workflow for Phase 3 trial design, behind a chat
+interface: the LLM plans and explains, validated code computes every number, a policy gate
+enforces regulatory rules, and the statistician signs off. The chat, one entry point that runs
+each module, is [planned](docs/chat-orchestrator.md); today the workflows run from the command line.
 
 Methods: Bayesian inference (network meta-analysis priors, assurance), decision analysis
 (probability of success, trade-offs between enrolment speed and representativeness), simulation
@@ -47,6 +48,7 @@ are used.
 | **Review agent** | Seeded-defect benchmark: 3 flawed protocol/SAP sets with 14 defects and 1 clean set to catch false alarms. Ready, not yet run (it calls the Claude API) | [Review benchmark](docs/review-benchmark.md) |
 | **Optional: PK/PD (ODE) model** | A mechanistic drug → glucose → HbA1c model checks the design assumptions: the assumed time constants were off by 1.5–2.5 weeks but do not change the probability of success; escalation changes the speed, not the week-40 effect | [PK/PD module](docs/pkpd-optional.md) |
 | **Optional: interference audit** | For trials where units may affect each other (households, wards, transmission). Five agents with web search map the spillover channels, find how earlier trials handled them, and draft cluster-level designs for the statistician to review. Runs on the host, not in the sealed containers; its sample sizes are not yet checked by registry tools | [Interference module](docs/interference-optional.md) |
+| **Module: DoubleVision (research agenda)** | Can evidence from before a trial (genetics, mechanistic models, imaging, world models) predict that trial's result, and how far should a design trust it? Each thread becomes a registry tool, scored like the NMA prior by predicting held-out trials. No code yet | [DoubleVision](docs/doublevision.md) |
 | **Testing** | 168 R tests against closed forms and published designs (for example, SURPASS-2's sizing reproduced: 464 vs 468 per arm), 36 Python tests, 16 end-to-end checks through the gate; all run in CI | [Development and tests](docs/development.md) |
 
 Everything above except the review agent and the interference audit runs without an LLM or API key, from a fixed seed.

@@ -102,5 +102,5 @@ type I error machinery.
 ## Causal inference and AI more broadly
 
 The wider landscape (AI-automated trial emulation, data fusion, sensitivity analysis,
-transportability and more, with where each would plug into StatLoop) is research agenda, kept in
-[DoubleVision](https://github.com/jsheen/DoubleVision/blob/main/causal-inference-and-ai.md).
+transportability and more, with where each would plug into StatLoop) is research agenda, kept in the
+[DoubleVision module](doublevision/causal-inference-and-ai.md).
