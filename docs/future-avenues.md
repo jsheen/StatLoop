@@ -117,6 +117,14 @@ simulation: Bayesian optimisation or a surrogate model over the simulator, with 
 checked at the chosen design and not only along the path. Not planned yet; the first step would be
 to couple sample size and site selection, since enrolment time already depends on both.
 
+We could also save the traces of these searches: every design evaluated, which axes were varied
+and which held fixed, and the simulated operating characteristics. The audit log already records
+each run, but not in a form built for analysis. Pooled across studies, the traces would support a
+meta-analysis of the design space itself: which axes move probability of success the most, where
+results are flat (so effort there is wasted), and which interactions matter enough to search
+jointly. That would show where to put effort, both in each new design and in which coupled
+searches to build first.
+
 ## Engineering backlog
 
 - PDF input for the documents under review
